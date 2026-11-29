@@ -1,0 +1,40 @@
+{
+  "entries": [
+    {
+      "title": "Flood safety",
+      "instructions": "Follow evacuation orders and official warnings. Avoid walking or driving through floodwater; currents can carry people and vehicles away. Stay away from damaged power lines. Use drinking water only when local officials say it is safe. Prepare an evacuation plan and essential supplies before flooding.",
+      "source": "https://www.cdc.gov/floods/safety/index.html",
+      "reviewed": "2026-10-27"
+    },
+    {
+      "title": "Earthquake safety",
+      "instructions": "During shaking, lower yourself, protect your head and neck under sturdy furniture where possible, and hold your shelter until shaking stops. Stay indoors if already inside; avoid windows. Outside, keep clear of buildings and overhead wires. If using a wheelchair, lock the wheels and protect your head and neck.",
+      "source": "https://www.cdc.gov/earthquakes/safety/stay-safe-during-an-earthquake.html",
+      "reviewed": "2026-10-27"
+    },
+    {
+      "title": "Evacuation",
+      "instructions": "Follow official evacuation instructions. Prepare an accessible route and a household communication plan in advance. Take your emergency kit if safe to do so. Plan for children, pets, medication and access needs. Practise your plan before an emergency. Do not return until officials permit it.",
+      "source": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/make-a-plan.html",
+      "reviewed": "2026-10-27"
+    },
+    {
+      "title": "Basic first aid",
+      "instructions": "Check that the scene is safe before approaching. Seek consent when possible and use protective equipment. Check for responsiveness, normal breathing and severe bleeding. For an unresponsive person, abnormal breathing or life-threatening bleeding, request professional emergency help immediately. Follow dispatcher instructions and give care within your training. This brief guide does not replace first-aid training.",
+      "source": "https://www.redcross.org/take-a-class/first-aid/performing-first-aid/first-aid-steps",
+      "reviewed": "2026-10-27"
+    },
+    {
+      "title": "Emergency preparedness",
+      "instructions": "Keep an easy-to-carry kit with drinking water, ready-to-eat food, essential medication, a torch, batteries, radio, first-aid supplies and a charged power bank. Include what your household needs for accessibility, children and pets. Check supplies and expiry dates regularly. Keep essential documents protected.",
+      "source": "https://www.redcross.org.uk/get-help/prepare-for-emergencies/prepare-an-emergency-kit",
+      "reviewed": "2026-10-27"
+    },
+    {
+      "title": "Shelter and resource safety",
+      "instructions": "Treat unverified or old resource listings as uncertain; check availability before relying on them. Use generators outdoors, at least 20 feet from windows, doors and vents, with exhaust directed away from buildings. Never run a generator in a house or garage. Keep working carbon-monoxide alarms. Follow official shelter guidance.",
+      "source": "https://www.cdc.gov/natural-disasters/psa-toolkit/avoiding-carbon-monoxide-poisoning.html",
+      "reviewed": "2026-10-27"
+    }
+  ]
+}

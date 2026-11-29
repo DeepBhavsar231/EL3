@@ -1,0 +1,6 @@
+# Documentation-only template. Not loaded by Gradle; contains no real key.
+# Configure signing privately using the existing maintainer release workflow.
+storeFile=keys/release-placeholder.jks
+storePassword=REPLACE_LOCALLY
+keyAlias=REPLACE_LOCALLY
+keyPassword=REPLACE_LOCALLY

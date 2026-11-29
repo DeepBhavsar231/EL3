@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_send">Enviar SOS</string>
+    <string name="sos_priority_label">SOS · Malla pública</string>
+    <string name="sos_public_notice">Mensaje público por malla BLE. Sin ubicación adjunta. La entrega no está garantizada.</string>
+    <string name="sos_requested">Envío de SOS solicitado. Entrega sin confirmar.</string>
+    <string name="sos_cooldown">Espera 10 segundos antes de enviar otro SOS.</string>
+    <string name="sos_failed">No se pudo enviar el SOS. Inténtalo de nuevo.</string>
+    <string name="sos_received">SOS recibido</string>
+    <string name="sos_preset_display">Se solicita ayuda. Sin ubicación adjunta.</string>
+    <string name="rescue_settings">Rescate y diagnóstico</string>
+    <string name="rescue_inbox_count">Bandeja de rescate (%1$d)</string>
+    <string name="rescue_receive">Recibir como nodo de rescate</string>
+    <string name="rescue_role_notice">Anuncia este teléfono como destino de rescate a los participantes de la malla. No conecta con los servicios oficiales de emergencia.</string>
+    <string name="rescue_inbox_title">Mensajes SOS entrantes</string>
+    <string name="rescue_inbox_off">Activa el rol de rescate para ver los mensajes SOS recibidos.</string>
+    <string name="rescue_inbox_empty">No hay mensajes SOS entrantes en el historial actual de la malla.</string>
+    <string name="research_record">Registrar diagnóstico local</string>
+    <string name="research_debug_notice">Desactivado de forma predeterminada. Guarda métricas locales de red sin texto de mensajes ni identidades. El registro desactiva Wi-Fi Aware. Usa tráfico de prueba sintético.</string>
+    <string name="research_release_notice">El registro de investigación está excluido de las versiones de distribución y permanece desactivado.</string>
+    <string name="emergency_close">Cerrar</string>
+</resources>

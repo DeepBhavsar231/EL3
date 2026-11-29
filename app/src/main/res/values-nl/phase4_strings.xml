@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_send">SOS verzenden</string>
+    <string name="sos_priority_label">SOS · Openbare mesh</string>
+    <string name="sos_public_notice">Openbaar BLE-meshbericht. Geen locatie bijgevoegd. Bezorging is niet gegarandeerd.</string>
+    <string name="sos_requested">SOS-verzending aangevraagd. Bezorging niet bevestigd.</string>
+    <string name="sos_cooldown">Wacht 10 seconden voordat je nog een SOS verzendt.</string>
+    <string name="sos_failed">SOS kon niet worden verzonden. Probeer opnieuw.</string>
+    <string name="sos_received">SOS ontvangen</string>
+    <string name="sos_preset_display">Hulp gevraagd. Geen locatie bijgevoegd.</string>
+    <string name="rescue_settings">Hulpverlening en diagnose</string>
+    <string name="rescue_inbox_count">Hulpverleningspostvak (%1$d)</string>
+    <string name="rescue_receive">Ontvangen als hulpverleningsnode</string>
+    <string name="rescue_role_notice">Kondigt deze telefoon aan als hulpverleningsbestemming bij meshdeelnemers. Maakt geen verbinding met officiële hulpdiensten.</string>
+    <string name="rescue_inbox_title">Binnenkomende SOS-berichten</string>
+    <string name="rescue_inbox_off">Schakel de hulpverleningsrol in om ontvangen SOS-berichten te zien.</string>
+    <string name="rescue_inbox_empty">Geen binnenkomende SOS-berichten in de huidige meshgeschiedenis.</string>
+    <string name="research_record">Lokale diagnose vastleggen</string>
+    <string name="research_debug_notice">Standaard uit. Slaat lokale netwerkmetingen op zonder berichttekst of identiteiten. Vastleggen schakelt Wi-Fi Aware uit. Gebruik synthetisch testverkeer.</string>
+    <string name="research_release_notice">Onderzoeksregistratie is uitgesloten van releaseversies en blijft uit.</string>
+    <string name="emergency_close">Sluiten</string>
+</resources>

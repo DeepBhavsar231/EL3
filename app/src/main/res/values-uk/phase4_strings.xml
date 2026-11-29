@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_send">Надіслати SOS</string>
+    <string name="sos_priority_label">SOS · Спільна mesh-мережа</string>
+    <string name="sos_public_notice">Відкрите повідомлення в BLE mesh-мережі. Місцеположення не додано. Доставку не гарантовано.</string>
+    <string name="sos_requested">Запит на надсилання SOS. Доставку не підтверджено.</string>
+    <string name="sos_cooldown">Зачекайте 10 секунд перед наступним SOS.</string>
+    <string name="sos_failed">Не вдалося надіслати SOS. Спробуйте ще раз.</string>
+    <string name="sos_received">Отримано SOS</string>
+    <string name="sos_preset_display">Потрібна допомога. Місцеположення не додано.</string>
+    <string name="rescue_settings">Порятунок і діагностика</string>
+    <string name="rescue_inbox_count">Скринька рятувальника (%1$d)</string>
+    <string name="rescue_receive">Приймати як рятувальний вузол</string>
+    <string name="rescue_role_notice">Оголошує цей телефон одержувачем запитів про допомогу для учасників mesh-мережі. Не з’єднує з офіційними екстреними службами.</string>
+    <string name="rescue_inbox_title">Вхідні повідомлення SOS</string>
+    <string name="rescue_inbox_off">Увімкніть роль рятувальника, щоб бачити отримані SOS.</string>
+    <string name="rescue_inbox_empty">У поточній історії mesh-мережі немає вхідних SOS.</string>
+    <string name="research_record">Записувати локальну діагностику</string>
+    <string name="research_debug_notice">Типово вимкнено. Зберігає локальні показники мережі без тексту повідомлень та ідентифікаційних даних. Запис вимикає Wi-Fi Aware. Використовуйте синтетичний тестовий трафік.</string>
+    <string name="research_release_notice">Дослідницький запис виключено з релізних збірок і він залишається вимкненим.</string>
+    <string name="emergency_close">Закрити</string>
+</resources>

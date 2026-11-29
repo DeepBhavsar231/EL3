@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_send">ارسال SOS</string>
+    <string name="sos_priority_label">SOS · شبکهٔ عمومی</string>
+    <string name="sos_public_notice">پیام عمومی شبکهٔ BLE. موقعیت مکانی پیوست نمی‌شود. تحویل تضمین نمی‌شود.</string>
+    <string name="sos_requested">درخواست ارسال SOS ثبت شد. تحویل تأیید نشده است.</string>
+    <string name="sos_cooldown">پیش از ارسال SOS دیگر ۱۰ ثانیه صبر کنید.</string>
+    <string name="sos_failed">ارسال SOS ممکن نشد. دوباره تلاش کنید.</string>
+    <string name="sos_received">SOS دریافت شد</string>
+    <string name="sos_preset_display">درخواست کمک. موقعیت مکانی پیوست نمی‌شود.</string>
+    <string name="rescue_settings">امداد و عیب‌یابی</string>
+    <string name="rescue_inbox_count">صندوق امداد (%1$d)</string>
+    <string name="rescue_receive">دریافت به‌عنوان گره امداد</string>
+    <string name="rescue_role_notice">این تلفن را به اعضای شبکه به‌عنوان مقصد امداد معرفی می‌کند. به خدمات رسمی اضطراری متصل نمی‌شود.</string>
+    <string name="rescue_inbox_title">پیام‌های SOS ورودی</string>
+    <string name="rescue_inbox_off">برای دیدن SOSهای دریافتی، نقش امداد را فعال کنید.</string>
+    <string name="rescue_inbox_empty">در تاریخچهٔ فعلی شبکه، SOS ورودی وجود ندارد.</string>
+    <string name="research_record">ثبت عیب‌یابی محلی</string>
+    <string name="research_debug_notice">پیش‌فرض خاموش است. سنجه‌های شبکه را محلی و بدون متن پیام یا هویت ذخیره می‌کند. ثبت، Wi-Fi Aware را خاموش می‌کند. از ترافیک آزمایشی ساختگی استفاده کنید.</string>
+    <string name="research_release_notice">ثبت پژوهشی از نسخه‌های انتشار حذف شده و خاموش می‌ماند.</string>
+    <string name="emergency_close">بستن</string>
+</resources>

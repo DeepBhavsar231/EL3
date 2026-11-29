@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_send">إرسال SOS</string>
+    <string name="sos_priority_label">SOS · شبكة عامة</string>
+    <string name="sos_public_notice">رسالة عامة عبر شبكة BLE. لا يُرفق موقع. التسليم غير مضمون.</string>
+    <string name="sos_requested">طُلب إرسال SOS. لم يُؤكد التسليم.</string>
+    <string name="sos_cooldown">انتظر 10 ثوانٍ قبل إرسال SOS آخر.</string>
+    <string name="sos_failed">تعذر إرسال SOS. حاول مجددًا.</string>
+    <string name="sos_received">تم استلام SOS</string>
+    <string name="sos_preset_display">طُلبت المساعدة. لا يُرفق موقع.</string>
+    <string name="rescue_settings">الإنقاذ والتشخيص</string>
+    <string name="rescue_inbox_count">صندوق الإنقاذ (%1$d)</string>
+    <string name="rescue_receive">الاستقبال كعقدة إنقاذ</string>
+    <string name="rescue_role_notice">يُعلن هذا الهاتف كوجهة إنقاذ للمشاركين في الشبكة. لا يتصل بخدمات الطوارئ الرسمية.</string>
+    <string name="rescue_inbox_title">رسائل SOS الواردة</string>
+    <string name="rescue_inbox_off">فعّل دور الإنقاذ لعرض رسائل SOS المستلمة.</string>
+    <string name="rescue_inbox_empty">لا توجد رسائل SOS واردة في سجل الشبكة الحالي.</string>
+    <string name="research_record">تسجيل التشخيص المحلي</string>
+    <string name="research_debug_notice">معطّل افتراضيًا. يحفظ مقاييس الشبكة محليًا دون نصوص الرسائل أو الهويات. يعطّل التسجيل Wi-Fi Aware. استخدم بيانات اختبار اصطناعية.</string>
+    <string name="research_release_notice">تسجيل الأبحاث مستبعد من إصدارات النشر ويظل معطّلًا.</string>
+    <string name="emergency_close">إغلاق</string>
+</resources>

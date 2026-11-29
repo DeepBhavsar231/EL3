@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_send">SOS بھیجیں</string>
+    <string name="sos_priority_label">SOS · عوامی میش</string>
+    <string name="sos_public_notice">BLE میش پر عوامی پیغام۔ مقام منسلک نہیں ہوتا۔ ترسیل کی ضمانت نہیں۔</string>
+    <string name="sos_requested">SOS بھیجنے کی درخواست کی گئی۔ ترسیل کی تصدیق نہیں ہوئی۔</string>
+    <string name="sos_cooldown">دوسرا SOS بھیجنے سے پہلے 10 سیکنڈ انتظار کریں۔</string>
+    <string name="sos_failed">SOS نہیں بھیجا جا سکا۔ دوبارہ کوشش کریں۔</string>
+    <string name="sos_received">SOS موصول ہوا</string>
+    <string name="sos_preset_display">مدد کی درخواست۔ مقام منسلک نہیں ہوتا۔</string>
+    <string name="rescue_settings">امداد اور تشخیص</string>
+    <string name="rescue_inbox_count">امدادی ان باکس (%1$d)</string>
+    <string name="rescue_receive">امدادی نوڈ کے طور پر وصول کریں</string>
+    <string name="rescue_role_notice">یہ فون میش کے شرکا کو امدادی منزل کے طور پر ظاہر کیا جاتا ہے۔ یہ سرکاری ہنگامی خدمات سے رابطہ نہیں کرتا۔</string>
+    <string name="rescue_inbox_title">آنے والے SOS پیغامات</string>
+    <string name="rescue_inbox_off">موصولہ SOS دیکھنے کے لیے امدادی کردار فعال کریں۔</string>
+    <string name="rescue_inbox_empty">موجودہ میش تاریخ میں کوئی آنے والا SOS نہیں۔</string>
+    <string name="research_record">مقامی تشخیصی ریکارڈ</string>
+    <string name="research_debug_notice">بطورِ طے شدہ بند۔ پیغامات کے متن یا شناختوں کے بغیر مقامی نیٹ ورک پیمائشیں محفوظ کرتا ہے۔ ریکارڈنگ Wi-Fi Aware بند کرتی ہے۔ مصنوعی آزمائشی ٹریفک استعمال کریں۔</string>
+    <string name="research_release_notice">تحقیقی ریکارڈنگ ریلیز بلڈز میں شامل نہیں اور بند رہتی ہے۔</string>
+    <string name="emergency_close">بند کریں</string>
+</resources>

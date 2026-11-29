@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_send">SOSを送信</string>
+    <string name="sos_priority_label">SOS · 公開メッシュ</string>
+    <string name="sos_public_notice">BLEメッシュ上の公開メッセージです。位置情報は添付されません。到達は保証されません。</string>
+    <string name="sos_requested">SOS送信を要求しました。到達は未確認です。</string>
+    <string name="sos_cooldown">次のSOSを送るまで10秒お待ちください。</string>
+    <string name="sos_failed">SOSを送信できませんでした。再試行してください。</string>
+    <string name="sos_received">受信したSOS</string>
+    <string name="sos_preset_display">支援が求められています。位置情報は添付されません。</string>
+    <string name="rescue_settings">救助と診断</string>
+    <string name="rescue_inbox_count">救助受信箱（%1$d）</string>
+    <string name="rescue_receive">救助ノードとして受信</string>
+    <string name="rescue_role_notice">この電話を救助先としてメッシュ参加者に通知します。公的な緊急サービスには接続しません。</string>
+    <string name="rescue_inbox_title">受信SOSメッセージ</string>
+    <string name="rescue_inbox_off">受信したSOSを表示するには救助役割を有効にしてください。</string>
+    <string name="rescue_inbox_empty">現在のメッシュ履歴に受信SOSはありません。</string>
+    <string name="research_record">ローカル診断を記録</string>
+    <string name="research_debug_notice">初期設定ではオフです。メッセージ本文や個人識別情報を含めず、ネットワーク指標を端末内に保存します。記録中はWi-Fi Awareが無効になります。合成テストデータを使用してください。</string>
+    <string name="research_release_notice">研究用記録はリリース版から除外され、オフのままです。</string>
+    <string name="emergency_close">閉じる</string>
+</resources>

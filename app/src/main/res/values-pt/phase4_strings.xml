@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_send">Enviar SOS</string>
+    <string name="sos_priority_label">SOS · Rede mesh pública</string>
+    <string name="sos_public_notice">Mensagem pública na rede mesh BLE. Sem localização anexada. A entrega não é garantida.</string>
+    <string name="sos_requested">Envio de SOS solicitado. Entrega não confirmada.</string>
+    <string name="sos_cooldown">Aguarde 10 segundos antes de enviar outro SOS.</string>
+    <string name="sos_failed">Não foi possível enviar o SOS. Tente novamente.</string>
+    <string name="sos_received">SOS recebido</string>
+    <string name="sos_preset_display">Assistência solicitada. Sem localização anexada.</string>
+    <string name="rescue_settings">Resgate e diagnóstico</string>
+    <string name="rescue_inbox_count">Caixa de resgate (%1$d)</string>
+    <string name="rescue_receive">Receber como nó de resgate</string>
+    <string name="rescue_role_notice">Anuncia este telefone como destino de resgate aos participantes da rede mesh. Não liga aos serviços oficiais de emergência.</string>
+    <string name="rescue_inbox_title">Mensagens SOS recebidas</string>
+    <string name="rescue_inbox_off">Ative a função de resgate para ver os SOS recebidos.</string>
+    <string name="rescue_inbox_empty">Não há SOS recebidos no histórico atual da rede mesh.</string>
+    <string name="research_record">Registar diagnóstico local</string>
+    <string name="research_debug_notice">Desativado por padrão. Guarda métricas locais da rede sem texto de mensagens nem identidades. O registo desativa Wi-Fi Aware. Use tráfego de teste sintético.</string>
+    <string name="research_release_notice">O registo de investigação está excluído das versões de distribuição e permanece desativado.</string>
+    <string name="emergency_close">Fechar</string>
+</resources>

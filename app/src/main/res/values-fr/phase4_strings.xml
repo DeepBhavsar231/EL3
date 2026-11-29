@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_send">Envoyer un SOS</string>
+    <string name="sos_priority_label">SOS · Maillage public</string>
+    <string name="sos_public_notice">Message public sur le maillage BLE. Aucune position jointe. Livraison non garantie.</string>
+    <string name="sos_requested">Envoi du SOS demandé. Livraison non confirmée.</string>
+    <string name="sos_cooldown">Attendez 10 secondes avant un autre SOS.</string>
+    <string name="sos_failed">Impossible de soumettre le SOS. Réessayez.</string>
+    <string name="sos_received">SOS reçu</string>
+    <string name="sos_preset_display">Assistance demandée. Aucune position jointe.</string>
+    <string name="rescue_settings">Secours et diagnostic</string>
+    <string name="rescue_inbox_count">Boîte de secours (%1$d)</string>
+    <string name="rescue_receive">Recevoir comme nœud de secours</string>
+    <string name="rescue_role_notice">Annonce ce téléphone comme destination de secours aux participants du maillage. Aucune connexion aux services de secours officiels.</string>
+    <string name="rescue_inbox_title">Messages SOS entrants</string>
+    <string name="rescue_inbox_off">Activez le rôle de secours pour voir les SOS reçus.</string>
+    <string name="rescue_inbox_empty">Aucun SOS entrant dans l\'historique actuel du maillage.</string>
+    <string name="research_record">Enregistrer le diagnostic local</string>
+    <string name="research_debug_notice">Désactivé par défaut. Stocke des mesures réseau locales sans texte des messages ni identités. L\'enregistrement désactive Wi-Fi Aware. Utilisez du trafic de test synthétique.</string>
+    <string name="research_release_notice">L\'enregistrement de recherche est exclu des versions de distribution et reste désactivé.</string>
+    <string name="emergency_close">Fermer</string>
+</resources>

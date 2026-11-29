@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_send">Mandefa SOS</string>
+    <string name="sos_priority_label">SOS · Mesh ho an’ny rehetra</string>
+    <string name="sos_public_notice">Hafatra ampahibemaso amin’ny BLE mesh. Tsy misy toerana ampidirina. Tsy azo antoka ny fahatongavany.</string>
+    <string name="sos_requested">Nangatahana ny fandefasana SOS. Tsy mbola voamarina ny fahatongavany.</string>
+    <string name="sos_cooldown">Miandrasa 10 segondra alohan’ny handefasana SOS hafa.</string>
+    <string name="sos_failed">Tsy afaka nandefa SOS. Andramo indray.</string>
+    <string name="sos_received">SOS voaray</string>
+    <string name="sos_preset_display">Fangatahana fanampiana. Tsy misy toerana ampidirina.</string>
+    <string name="rescue_settings">Famonjena sy fitiliana</string>
+    <string name="rescue_inbox_count">Boaty fandraisana famonjena (%1$d)</string>
+    <string name="rescue_receive">Mandray ho teboka famonjena</string>
+    <string name="rescue_role_notice">Manambara ity finday ity ho toerana andraisana fangatahana famonjena amin’ny mpandray anjara amin’ny mesh. Tsy mifandray amin’ny sampan-draharaha ofisialy misahana ny vonjy taitra.</string>
+    <string name="rescue_inbox_title">Hafatra SOS miditra</string>
+    <string name="rescue_inbox_off">Alefaso ny andraikitry ny famonjena hijerena SOS voaray.</string>
+    <string name="rescue_inbox_empty">Tsy misy SOS miditra ao amin’ny tantaran’ny mesh ankehitriny.</string>
+    <string name="research_record">Raketo ny fitiliana eo an-toerana</string>
+    <string name="research_debug_notice">Maty amin’ny voalohany. Mitahiry fandrefesana tambajotra eo an-toerana, tsy misy soratra hafatra na mombamomba olona. Mamono Wi-Fi Aware ny firaketana. Mampiasà fifamoivoizana andrana noforonina.</string>
+    <string name="research_release_notice">Tsy tafiditra amin’ny kinova avoaka ny firaketana fikarohana ary mijanona ho maty.</string>
+    <string name="emergency_close">Akatona</string>
+</resources>

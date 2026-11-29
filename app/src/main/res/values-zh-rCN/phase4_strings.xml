@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_send">发送 SOS</string>
+    <string name="sos_priority_label">SOS · 公开网状网络</string>
+    <string name="sos_public_notice">通过 BLE 网状网络发送的公开消息。不附加位置。无法保证送达。</string>
+    <string name="sos_requested">已请求发送 SOS。尚未确认送达。</string>
+    <string name="sos_cooldown">请等待 10 秒后再发送 SOS。</string>
+    <string name="sos_failed">无法提交 SOS。请重试。</string>
+    <string name="sos_received">收到 SOS</string>
+    <string name="sos_preset_display">请求援助。不附加位置。</string>
+    <string name="rescue_settings">救援与诊断</string>
+    <string name="rescue_inbox_count">救援收件箱（%1$d）</string>
+    <string name="rescue_receive">作为救援节点接收</string>
+    <string name="rescue_role_notice">向网状网络参与者宣告此手机为救援接收目标。不会连接官方紧急服务。</string>
+    <string name="rescue_inbox_title">收到的 SOS 消息</string>
+    <string name="rescue_inbox_off">启用救援角色以查看收到的 SOS。</string>
+    <string name="rescue_inbox_empty">当前网状网络历史记录中没有收到的 SOS。</string>
+    <string name="research_record">记录本地诊断</string>
+    <string name="research_debug_notice">默认关闭。仅在本地保存网络指标，不含消息正文或身份信息。记录时会禁用 Wi-Fi Aware。请使用合成测试流量。</string>
+    <string name="research_release_notice">正式发布版本不包含研究记录功能，且该功能保持关闭。</string>
+    <string name="emergency_close">关闭</string>
+</resources>

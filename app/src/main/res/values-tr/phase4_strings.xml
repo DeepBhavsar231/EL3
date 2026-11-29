@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_send">SOS gönder</string>
+    <string name="sos_priority_label">SOS · Genel mesh ağı</string>
+    <string name="sos_public_notice">Genel BLE mesh mesajı. Konum eklenmez. Teslimat garanti edilmez.</string>
+    <string name="sos_requested">SOS gönderimi istendi. Teslimat doğrulanmadı.</string>
+    <string name="sos_cooldown">Başka SOS göndermeden önce 10 saniye bekleyin.</string>
+    <string name="sos_failed">SOS gönderilemedi. Tekrar deneyin.</string>
+    <string name="sos_received">SOS alındı</string>
+    <string name="sos_preset_display">Yardım isteniyor. Konum eklenmez.</string>
+    <string name="rescue_settings">Kurtarma ve tanılama</string>
+    <string name="rescue_inbox_count">Kurtarma gelen kutusu (%1$d)</string>
+    <string name="rescue_receive">Kurtarma düğümü olarak al</string>
+    <string name="rescue_role_notice">Bu telefonu mesh katılımcılarına kurtarma hedefi olarak duyurur. Resmî acil yardım hizmetlerine bağlanmaz.</string>
+    <string name="rescue_inbox_title">Gelen SOS mesajları</string>
+    <string name="rescue_inbox_off">Alınan SOS mesajlarını görmek için kurtarma rolünü açın.</string>
+    <string name="rescue_inbox_empty">Geçerli mesh geçmişinde gelen SOS mesajı yok.</string>
+    <string name="research_record">Yerel tanılamayı kaydet</string>
+    <string name="research_debug_notice">Varsayılan olarak kapalıdır. Mesaj metni veya kimlik olmadan yerel ağ ölçümlerini saklar. Kayıt, Wi-Fi Aware özelliğini kapatır. Sentetik test trafiği kullanın.</string>
+    <string name="research_release_notice">Araştırma kaydı yayın derlemelerine dahil değildir ve kapalı kalır.</string>
+    <string name="emergency_close">Kapat</string>
+</resources>

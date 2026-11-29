@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_send">SOS بھیجو</string>
+    <string name="sos_priority_label">SOS · عوامی میش</string>
+    <string name="sos_public_notice">BLE میش اُتے عوامی سنیہا۔ ٹکانا نال نئیں لگدا۔ پہنچن دی ضمانت نئیں۔</string>
+    <string name="sos_requested">SOS بھیجن دی درخواست ہو گئی۔ پہنچن دی تصدیق نئیں ہوئی۔</string>
+    <string name="sos_cooldown">ہور SOS بھیجن توں پہلاں 10 سیکنڈ اُڈیکو۔</string>
+    <string name="sos_failed">SOS نئیں بھیجیا جا سکیا۔ فیر کوشش کرو۔</string>
+    <string name="sos_received">SOS مل گیا</string>
+    <string name="sos_preset_display">مدد دی درخواست۔ ٹکانا نال نئیں لگدا۔</string>
+    <string name="rescue_settings">بچاؤ تے جانچ</string>
+    <string name="rescue_inbox_count">بچاؤ دا اِن باکس (%1$d)</string>
+    <string name="rescue_receive">بچاؤ نوڈ وجوں وصول کرو</string>
+    <string name="rescue_role_notice">ایہہ فون میش دے ساتھیان نوں بچاؤ دی منزل وجوں دسدے اے۔ سرکاری ہنگامی خدمتاں نال رابطہ نئیں کردا۔</string>
+    <string name="rescue_inbox_title">آؤن والے SOS سنیہے</string>
+    <string name="rescue_inbox_off">ملے ہوئے SOS ویکھن لئی بچاؤ دا کردار چالو کرو۔</string>
+    <string name="rescue_inbox_empty">موجودہ میش تاریخ وچ کوئی آؤن والا SOS نئیں۔</string>
+    <string name="research_record">مقامی جانچ ریکارڈ کرو</string>
+    <string name="research_debug_notice">شروع وچ بند اے۔ سنیہیاں دے متن یا شناختاں توں بغیر مقامی نیٹ ورک دے پیمانے سنبھالدا اے۔ ریکارڈنگ Wi-Fi Aware بند کردی اے۔ بناوٹی آزمائشی ٹریفک ورتو۔</string>
+    <string name="research_release_notice">کھوج دی ریکارڈنگ ریلیز بلڈز وچ شامل نئیں تے بند رہندی اے۔</string>
+    <string name="emergency_close">بند کرو</string>
+</resources>

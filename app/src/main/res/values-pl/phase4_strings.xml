@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_send">Wyślij SOS</string>
+    <string name="sos_priority_label">SOS · Publiczna sieć mesh</string>
+    <string name="sos_public_notice">Publiczna wiadomość w sieci BLE mesh. Bez lokalizacji. Dostarczenie nie jest gwarantowane.</string>
+    <string name="sos_requested">Zlecono wysłanie SOS. Dostarczenie niepotwierdzone.</string>
+    <string name="sos_cooldown">Poczekaj 10 sekund przed kolejnym SOS.</string>
+    <string name="sos_failed">Nie udało się zlecić SOS. Spróbuj ponownie.</string>
+    <string name="sos_received">Odebrano SOS</string>
+    <string name="sos_preset_display">Prośba o pomoc. Bez lokalizacji.</string>
+    <string name="rescue_settings">Ratownictwo i diagnostyka</string>
+    <string name="rescue_inbox_count">Skrzynka ratownicza (%1$d)</string>
+    <string name="rescue_receive">Odbieraj jako węzeł ratowniczy</string>
+    <string name="rescue_role_notice">Ogłasza ten telefon jako cel ratowniczy uczestnikom sieci mesh. Nie łączy z oficjalnymi służbami ratunkowymi.</string>
+    <string name="rescue_inbox_title">Przychodzące wiadomości SOS</string>
+    <string name="rescue_inbox_off">Włącz rolę ratowniczą, aby zobaczyć odebrane SOS.</string>
+    <string name="rescue_inbox_empty">Brak przychodzących SOS w bieżącej historii sieci mesh.</string>
+    <string name="research_record">Zapisuj lokalną diagnostykę</string>
+    <string name="research_debug_notice">Domyślnie wyłączone. Zapisuje lokalne metryki sieci bez treści wiadomości i tożsamości. Rejestrowanie wyłącza Wi-Fi Aware. Używaj syntetycznego ruchu testowego.</string>
+    <string name="research_release_notice">Rejestrowanie badawcze jest wykluczone z wersji wydaniowych i pozostaje wyłączone.</string>
+    <string name="emergency_close">Zamknij</string>
+</resources>

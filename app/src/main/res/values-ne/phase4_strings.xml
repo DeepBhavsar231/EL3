@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_send">SOS पठाउनुहोस्</string>
+    <string name="sos_priority_label">SOS · सार्वजनिक मेस</string>
+    <string name="sos_public_notice">सार्वजनिक BLE मेस सन्देश। स्थान संलग्न हुँदैन। पुग्ने ग्यारेन्टी छैन।</string>
+    <string name="sos_requested">SOS पठाउने अनुरोध गरियो। पुगेको पुष्टि भएको छैन।</string>
+    <string name="sos_cooldown">अर्को SOS पठाउनुअघि 10 सेकेन्ड पर्खनुहोस्।</string>
+    <string name="sos_failed">SOS पठाउन सकिएन। फेरि प्रयास गर्नुहोस्।</string>
+    <string name="sos_received">SOS प्राप्त भयो</string>
+    <string name="sos_preset_display">सहायताको अनुरोध। स्थान संलग्न हुँदैन।</string>
+    <string name="rescue_settings">उद्धार र निदान</string>
+    <string name="rescue_inbox_count">उद्धार इनबक्स (%1$d)</string>
+    <string name="rescue_receive">उद्धार नोडको रूपमा प्राप्त गर्नुहोस्</string>
+    <string name="rescue_role_notice">यो फोनलाई मेसका सहभागीहरूका लागि उद्धार गन्तव्यको रूपमा घोषणा गर्छ। आधिकारिक आपतकालीन सेवासँग जोडिँदैन।</string>
+    <string name="rescue_inbox_title">आउने SOS सन्देशहरू</string>
+    <string name="rescue_inbox_off">प्राप्त SOS हेर्न उद्धार भूमिका सक्रिय गर्नुहोस्।</string>
+    <string name="rescue_inbox_empty">हालको मेस इतिहासमा आउने SOS छैन।</string>
+    <string name="research_record">स्थानीय निदान रेकर्ड गर्नुहोस्</string>
+    <string name="research_debug_notice">पूर्वनिर्धारित रूपमा बन्द। सन्देशको पाठ वा पहिचानबिना स्थानीय नेटवर्क मापन राख्छ। रेकर्डिङले Wi-Fi Aware बन्द गर्छ। कृत्रिम परीक्षण ट्राफिक प्रयोग गर्नुहोस्।</string>
+    <string name="research_release_notice">अनुसन्धान रेकर्डिङ रिलिज बिल्डमा समावेश हुँदैन र बन्द रहन्छ।</string>
+    <string name="emergency_close">बन्द गर्नुहोस्</string>
+</resources>

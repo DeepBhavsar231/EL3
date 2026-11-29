@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_send">Invia SOS</string>
+    <string name="sos_priority_label">SOS · Mesh pubblica</string>
+    <string name="sos_public_notice">Messaggio pubblico sulla mesh BLE. Nessuna posizione allegata. Consegna non garantita.</string>
+    <string name="sos_requested">Invio SOS richiesto. Consegna non confermata.</string>
+    <string name="sos_cooldown">Attendi 10 secondi prima di un altro SOS.</string>
+    <string name="sos_failed">Impossibile inviare l\'SOS. Riprova.</string>
+    <string name="sos_received">SOS ricevuto</string>
+    <string name="sos_preset_display">Richiesta di assistenza. Nessuna posizione allegata.</string>
+    <string name="rescue_settings">Soccorso e diagnostica</string>
+    <string name="rescue_inbox_count">Posta di soccorso (%1$d)</string>
+    <string name="rescue_receive">Ricevi come nodo di soccorso</string>
+    <string name="rescue_role_notice">Annuncia questo telefono come destinazione di soccorso ai partecipanti della mesh. Non si collega ai servizi di emergenza ufficiali.</string>
+    <string name="rescue_inbox_title">Messaggi SOS in arrivo</string>
+    <string name="rescue_inbox_off">Attiva il ruolo di soccorso per vedere gli SOS ricevuti.</string>
+    <string name="rescue_inbox_empty">Nessun SOS in arrivo nella cronologia attuale della mesh.</string>
+    <string name="research_record">Registra diagnostica locale</string>
+    <string name="research_debug_notice">Disattivato per impostazione predefinita. Salva metriche di rete locali senza testo dei messaggi o identità. La registrazione disattiva Wi-Fi Aware. Usa traffico di prova sintetico.</string>
+    <string name="research_release_notice">La registrazione di ricerca è esclusa dalle build di rilascio e rimane disattivata.</string>
+    <string name="emergency_close">Chiudi</string>
+</resources>

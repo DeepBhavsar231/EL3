@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_send">SOS அனுப்பு</string>
+    <string name="sos_priority_label">SOS · பொது மெஷ்</string>
+    <string name="sos_public_notice">பொது BLE மெஷ் செய்தி. இருப்பிடம் இணைக்கப்படாது. சென்றடைவது உறுதியில்லை.</string>
+    <string name="sos_requested">SOS அனுப்பக் கோரப்பட்டது. சென்றடைந்தது உறுதிசெய்யப்படவில்லை.</string>
+    <string name="sos_cooldown">மற்றொரு SOS அனுப்ப 10 வினாடிகள் காத்திருக்கவும்.</string>
+    <string name="sos_failed">SOS அனுப்ப முடியவில்லை. மீண்டும் முயலவும்.</string>
+    <string name="sos_received">SOS பெறப்பட்டது</string>
+    <string name="sos_preset_display">உதவி கோரப்பட்டது. இருப்பிடம் இணைக்கப்படாது.</string>
+    <string name="rescue_settings">மீட்பும் கண்டறிதலும்</string>
+    <string name="rescue_inbox_count">மீட்பு உள்வரவு (%1$d)</string>
+    <string name="rescue_receive">மீட்பு முனையாகப் பெறவும்</string>
+    <string name="rescue_role_notice">இந்தத் தொலைபேசியை மெஷ் பங்கேற்பாளர்களுக்கு மீட்பு இலக்காக அறிவிக்கும். அதிகாரப்பூர்வ அவசர சேவைகளைத் தொடர்புகொள்ளாது.</string>
+    <string name="rescue_inbox_title">உள்வரும் SOS செய்திகள்</string>
+    <string name="rescue_inbox_off">பெற்ற SOS செய்திகளைக் காண மீட்புப் பங்கை இயக்கவும்.</string>
+    <string name="rescue_inbox_empty">தற்போதைய மெஷ் வரலாற்றில் உள்வரும் SOS இல்லை.</string>
+    <string name="research_record">உள்ளூர் கண்டறிதலைப் பதிவு செய்</string>
+    <string name="research_debug_notice">இயல்பாக முடக்கப்பட்டுள்ளது. செய்தி உரை அல்லது அடையாளங்கள் இன்றி உள்ளூர் பிணைய அளவீடுகளைச் சேமிக்கும். பதிவு Wi-Fi Aware ஐ முடக்கும். செயற்கைச் சோதனைத் தரவைப் பயன்படுத்தவும்.</string>
+    <string name="research_release_notice">ஆய்வுப் பதிவு வெளியீட்டுப் பதிப்புகளில் சேர்க்கப்படாது; முடக்கப்பட்டே இருக்கும்.</string>
+    <string name="emergency_close">மூடு</string>
+</resources>

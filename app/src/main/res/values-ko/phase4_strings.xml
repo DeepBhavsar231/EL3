@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_send">SOS 보내기</string>
+    <string name="sos_priority_label">SOS · 공개 메시</string>
+    <string name="sos_public_notice">공개 BLE 메시 메시지입니다. 위치는 첨부되지 않습니다. 전달은 보장되지 않습니다.</string>
+    <string name="sos_requested">SOS 전송을 요청했습니다. 전달 여부는 확인되지 않았습니다.</string>
+    <string name="sos_cooldown">다른 SOS를 보내기 전에 10초 기다리세요.</string>
+    <string name="sos_failed">SOS를 보낼 수 없습니다. 다시 시도하세요.</string>
+    <string name="sos_received">수신한 SOS</string>
+    <string name="sos_preset_display">도움을 요청합니다. 위치는 첨부되지 않습니다.</string>
+    <string name="rescue_settings">구조 및 진단</string>
+    <string name="rescue_inbox_count">구조 수신함 (%1$d)</string>
+    <string name="rescue_receive">구조 노드로 수신</string>
+    <string name="rescue_role_notice">이 휴대전화를 메시 참여자에게 구조 목적지로 알립니다. 공식 응급 서비스에 연결하지 않습니다.</string>
+    <string name="rescue_inbox_title">수신 SOS 메시지</string>
+    <string name="rescue_inbox_off">받은 SOS를 보려면 구조 역할을 켜세요.</string>
+    <string name="rescue_inbox_empty">현재 메시 기록에 수신 SOS가 없습니다.</string>
+    <string name="research_record">로컬 진단 기록</string>
+    <string name="research_debug_notice">기본적으로 꺼져 있습니다. 메시지 내용이나 신원 정보 없이 네트워크 지표를 기기에 저장합니다. 기록 시 Wi-Fi Aware가 꺼집니다. 합성 테스트 트래픽을 사용하세요.</string>
+    <string name="research_release_notice">연구용 기록은 릴리스 빌드에서 제외되며 꺼진 상태로 유지됩니다.</string>
+    <string name="emergency_close">닫기</string>
+</resources>

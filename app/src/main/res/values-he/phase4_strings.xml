@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_send">שליחת SOS</string>
+    <string name="sos_priority_label">SOS · רשת ציבורית</string>
+    <string name="sos_public_notice">הודעה ציבורית ברשת BLE. ללא מיקום מצורף. המסירה אינה מובטחת.</string>
+    <string name="sos_requested">התבקשה שליחת SOS. המסירה לא אושרה.</string>
+    <string name="sos_cooldown">יש להמתין 10 שניות לפני שליחת SOS נוסף.</string>
+    <string name="sos_failed">לא ניתן לשלוח SOS. נסו שוב.</string>
+    <string name="sos_received">התקבל SOS</string>
+    <string name="sos_preset_display">התבקשה עזרה. ללא מיקום מצורף.</string>
+    <string name="rescue_settings">חילוץ ואבחון</string>
+    <string name="rescue_inbox_count">תיבת חילוץ (%1$d)</string>
+    <string name="rescue_receive">קבלה כצומת חילוץ</string>
+    <string name="rescue_role_notice">מכריז על הטלפון כיעד חילוץ למשתתפי הרשת. אינו מתחבר לשירותי חירום רשמיים.</string>
+    <string name="rescue_inbox_title">הודעות SOS נכנסות</string>
+    <string name="rescue_inbox_off">יש להפעיל את תפקיד החילוץ כדי להציג הודעות SOS שהתקבלו.</string>
+    <string name="rescue_inbox_empty">אין הודעות SOS נכנסות בהיסטוריית הרשת הנוכחית.</string>
+    <string name="research_record">רישום אבחון מקומי</string>
+    <string name="research_debug_notice">כבוי כברירת מחדל. שומר מדדי רשת מקומיים ללא תוכן הודעות או זהויות. הרישום מכבה את Wi-Fi Aware. יש להשתמש בתעבורת בדיקה סינתטית.</string>
+    <string name="research_release_notice">רישום מחקר אינו נכלל בגרסאות הפצה ונשאר כבוי.</string>
+    <string name="emergency_close">סגירה</string>
+</resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_send">SOS-ის გაგზავნა</string>
+    <string name="sos_priority_label">SOS · საჯარო mesh</string>
+    <string name="sos_public_notice">საჯარო BLE mesh შეტყობინება. მდებარეობა არ ერთვის. მიწოდება გარანტირებული არ არის.</string>
+    <string name="sos_requested">SOS-ის გაგზავნა მოთხოვნილია. მიწოდება დაუდასტურებელია.</string>
+    <string name="sos_cooldown">შემდეგ SOS-მდე მოიცადეთ 10 წამი.</string>
+    <string name="sos_failed">SOS ვერ გაიგზავნა. სცადეთ ხელახლა.</string>
+    <string name="sos_received">SOS მიღებულია</string>
+    <string name="sos_preset_display">დახმარება მოთხოვნილია. მდებარეობა არ ერთვის.</string>
+    <string name="rescue_settings">სამაშველო რეჟიმი და დიაგნოსტიკა</string>
+    <string name="rescue_inbox_count">სამაშველო შემოსულები (%1$d)</string>
+    <string name="rescue_receive">მიღება სამაშველო კვანძად</string>
+    <string name="rescue_role_notice">ამ ტელეფონს mesh-ის მონაწილეებისთვის სამაშველო დანიშნულებად აცხადებს. ოფიციალურ გადაუდებელ სამსახურებს არ უკავშირდება.</string>
+    <string name="rescue_inbox_title">შემომავალი SOS შეტყობინებები</string>
+    <string name="rescue_inbox_off">მიღებული SOS-ების სანახავად ჩართეთ სამაშველო როლი.</string>
+    <string name="rescue_inbox_empty">mesh-ის მიმდინარე ისტორიაში შემომავალი SOS არ არის.</string>
+    <string name="research_record">ლოკალური დიაგნოსტიკის ჩაწერა</string>
+    <string name="research_debug_notice">ნაგულისხმევად გამორთულია. ლოკალურად ინახავს ქსელის მაჩვენებლებს ტექსტისა და პირადობის მონაცემების გარეშე. ჩაწერა თიშავს Wi-Fi Aware-ს. გამოიყენეთ ხელოვნური სატესტო ტრაფიკი.</string>
+    <string name="research_release_notice">კვლევის ჩაწერა გამოშვების ვერსიებში გამორიცხულია და გამორთული რჩება.</string>
+    <string name="emergency_close">დახურვა</string>
+</resources>

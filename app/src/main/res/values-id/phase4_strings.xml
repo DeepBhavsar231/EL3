@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_send">Kirim SOS</string>
+    <string name="sos_priority_label">SOS · Mesh publik</string>
+    <string name="sos_public_notice">Pesan mesh BLE publik. Tanpa lokasi terlampir. Pengiriman tidak dijamin.</string>
+    <string name="sos_requested">Pengiriman SOS diminta. Penerimaan belum dikonfirmasi.</string>
+    <string name="sos_cooldown">Tunggu 10 detik sebelum mengirim SOS lagi.</string>
+    <string name="sos_failed">SOS tidak dapat dikirim. Coba lagi.</string>
+    <string name="sos_received">SOS diterima</string>
+    <string name="sos_preset_display">Bantuan diminta. Tanpa lokasi terlampir.</string>
+    <string name="rescue_settings">Penyelamatan dan diagnostik</string>
+    <string name="rescue_inbox_count">Kotak penyelamatan (%1$d)</string>
+    <string name="rescue_receive">Terima sebagai node penyelamat</string>
+    <string name="rescue_role_notice">Mengumumkan ponsel ini sebagai tujuan penyelamatan kepada peserta mesh. Tidak menghubungkan ke layanan darurat resmi.</string>
+    <string name="rescue_inbox_title">Pesan SOS masuk</string>
+    <string name="rescue_inbox_off">Aktifkan peran penyelamat untuk melihat SOS yang diterima.</string>
+    <string name="rescue_inbox_empty">Tidak ada SOS masuk dalam riwayat mesh saat ini.</string>
+    <string name="research_record">Rekam diagnostik lokal</string>
+    <string name="research_debug_notice">Nonaktif secara default. Menyimpan metrik jaringan lokal tanpa teks pesan atau identitas. Perekaman menonaktifkan Wi-Fi Aware. Gunakan lalu lintas uji sintetis.</string>
+    <string name="research_release_notice">Perekaman penelitian tidak disertakan dalam build rilis dan tetap nonaktif.</string>
+    <string name="emergency_close">Tutup</string>
+</resources>

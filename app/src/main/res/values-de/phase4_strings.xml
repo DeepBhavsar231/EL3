@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_send">SOS senden</string>
+    <string name="sos_priority_label">SOS · Öffentliches Mesh</string>
+    <string name="sos_public_notice">Öffentliche BLE-Mesh-Nachricht. Kein Standort angehängt. Zustellung nicht garantiert.</string>
+    <string name="sos_requested">SOS-Versand angefordert. Zustellung unbestätigt.</string>
+    <string name="sos_cooldown">Vor dem nächsten SOS 10 Sekunden warten.</string>
+    <string name="sos_failed">SOS konnte nicht gesendet werden. Erneut versuchen.</string>
+    <string name="sos_received">SOS empfangen</string>
+    <string name="sos_preset_display">Hilfe angefordert. Kein Standort angehängt.</string>
+    <string name="rescue_settings">Rettung und Diagnose</string>
+    <string name="rescue_inbox_count">Rettungseingang (%1$d)</string>
+    <string name="rescue_receive">Als Rettungsknoten empfangen</string>
+    <string name="rescue_role_notice">Meldet dieses Telefon den Mesh-Teilnehmern als Rettungsziel. Keine Verbindung zu offiziellen Rettungsdiensten.</string>
+    <string name="rescue_inbox_title">Eingehende SOS-Nachrichten</string>
+    <string name="rescue_inbox_off">Rettungsrolle aktivieren, um empfangene SOS-Nachrichten anzuzeigen.</string>
+    <string name="rescue_inbox_empty">Keine eingehenden SOS-Nachrichten im aktuellen Mesh-Verlauf.</string>
+    <string name="research_record">Lokale Diagnose aufzeichnen</string>
+    <string name="research_debug_notice">Standardmäßig aus. Speichert lokale Netzwerkmetriken ohne Nachrichtentext oder Identitäten. Die Aufzeichnung deaktiviert Wi-Fi Aware. Nur synthetischen Testverkehr verwenden.</string>
+    <string name="research_release_notice">Forschungsaufzeichnung ist in Release-Builds ausgeschlossen und bleibt aus.</string>
+    <string name="emergency_close">Schließen</string>
+</resources>

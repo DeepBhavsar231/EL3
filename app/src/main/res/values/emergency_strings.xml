@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- New emergency module is English-only pending reviewed translations. -->
+    <string name="em_landing_title" translatable="false">Stay connected. Help each other.</string>
+    <string name="em_landing_description" translatable="false">Emergency communication over nearby Bluetooth mesh. Offline SOS, resources and safety guidance.</string>
+    <string name="em_normal" translatable="false">Normal User</string>
+    <string name="em_normal_description" translatable="false">Send SOS requests, exchange messages and find emergency resources. No account needed for offline features.</string>
+    <string name="em_agent" translatable="false">Rescue Agent</string>
+    <string name="em_agent_description" translatable="false">For authorized responders. Sign in to check approval and manage coordinator assignments.</string>
+    <string name="em_no_official_service" translatable="false">RelayAid does not contact official emergency services. Delivery depends on available peers.</string>
+    <string name="em_back" translatable="false">Back</string>
+    <string name="em_dashboard" translatable="false">Emergency dashboard</string>
+    <string name="em_change_role" translatable="false">Change role</string>
+    <string name="em_mesh_chat" translatable="false">Open mesh chat</string>
+    <string name="em_peers" translatable="false">Connected mesh peers: %1$d</string>
+    <string name="em_mesh_only" translatable="false">Mesh availability does not confirm a connection to a coordinator.</string>
+    <string name="em_local_only" translatable="false">Offline features are available. Emergency backend synchronization is off.</string>
+    <string name="em_sync_enabled" translatable="false">Backend sync is enabled. Confirmed delivery still requires server evidence.</string>
+    <string name="em_send_sos" translatable="false">Send SOS now</string>
+    <string name="em_category" translatable="false">Emergency category</string>
+    <string name="em_description" translatable="false">Short description (optional)</string>
+    <string name="em_privacy" translatable="false">Public SOS: category and description travel over mesh. Do not include names, contact details, locations or other personal information.</string>
+    <string name="em_status_tracking" translatable="false">My SOS requests</string>
+    <string name="em_no_requests" translatable="false">No SOS requests saved yet. Requests remain on this phone until you choose backend sync.</string>
+    <string name="em_request_id" translatable="false">Request: %1$s</string>
+    <string name="em_created" translatable="false">Created: %1$s</string>
+    <string name="em_mesh_submitted" translatable="false">Submitted to the mesh API. This step alone does not confirm radio delivery or rescue receipt.</string>
+    <string name="em_mesh_pending" translatable="false">Saved locally. Mesh submission is pending.</string>
+    <string name="em_unconfirmed" translatable="false">Only recorded events confirm progress. Without acknowledgement evidence, rescue delivery is unconfirmed; a local request or mesh submission alone is not proof that help is on the way.</string>
+    <string name="em_resources" translatable="false">Emergency resources</string>
+    <string name="em_resources_description" translatable="false">Local listings for essentials. Check freshness and availability before relying on them.</string>
+    <string name="em_no_resources" translatable="false">No resource listings. Add a listing on this phone; enable authenticated sync to exchange listings with a configured backend.</string>
+    <string name="em_add_resource" translatable="false">Add resource listing</string>
+    <string name="em_resource_category" translatable="false">Resource category</string>
+    <string name="em_resource_description" translatable="false">Description (required, up to 280 characters)</string>
+    <string name="em_resource_privacy" translatable="false">Describe the supplies only. Do not enter locations, names or contact details.</string>
+    <string name="em_quantity" translatable="false">Quantity or capacity (optional)</string>
+    <string name="em_available" translatable="false">Available</string>
+    <string name="em_unavailable" translatable="false">Unavailable</string>
+    <string name="em_quantity_value" translatable="false">Quantity / capacity: %1$d</string>
+    <string name="em_updated" translatable="false">Last updated: %1$s</string>
+    <string name="em_unverified" translatable="false">Unverified listing</string>
+    <string name="em_verified" translatable="false">Verified by backend</string>
+    <string name="em_stale" translatable="false">Stale or uncertain clock — recheck before use</string>
+    <string name="em_edit" translatable="false">Edit listing</string>
+    <string name="em_save" translatable="false">Save locally</string>
+    <string name="em_cancel" translatable="false">Cancel</string>
+    <string name="em_discard_resource" translatable="false">Discard local edit and load server copy</string>
+    <string name="em_guide" translatable="false">Offline safety guide</string>
+    <string name="em_guide_description" translatable="false">Six concise guides stored in the app. Search without internet.</string>
+    <string name="em_search" translatable="false">Search safety instructions</string>
+    <string name="em_no_matches" translatable="false">No matching safety instructions.</string>
+    <string name="em_guide_notice" translatable="false">General guidance in English. Follow local authorities and professional emergency advice. These summaries do not replace training.</string>
+    <string name="em_source" translatable="false">Source: %1$s</string>
+    <string name="em_reviewed" translatable="false">Content reviewed: %1$s</string>
+    <string name="em_account" translatable="false">Account and synchronization</string>
+    <string name="em_login" translatable="false">Log in</string>
+    <string name="em_register" translatable="false">Register</string>
+    <string name="em_account_field" translatable="false">Account identifier</string>
+    <string name="em_password" translatable="false">Password</string>
+    <string name="em_logout" translatable="false">Sign out</string>
+    <string name="em_continue_offline" translatable="false">Continue with offline features</string>
+    <string name="em_backend_missing" translatable="false">This build has no account server connected. Registration, login, responder approval and coordinator assignments are unavailable. Offline SOS, chat, local resources and guides still work.</string>
+    <string name="em_account_unavailable" translatable="false">Registration and login unavailable</string>
+    <string name="em_account_setup_required" translatable="false">An account server must be connected by the app developer before you can register or sign in. Changing phone permissions or entering a different password will not enable registration. You can continue with offline features without an account.</string>
+    <string name="em_password_hint" translatable="false">Enter an account identifier and a password of 8–256 characters to continue.</string>
+    <string name="em_logged_in" translatable="false">Authenticated account</string>
+    <string name="em_approval" translatable="false">Responder approval: %1$s</string>
+    <string name="em_sync_consent" translatable="false">Sync my emergency data with the configured backend</string>
+    <string name="em_sync_description" translatable="false">Optional. Uploads this phone’s SOS details and resource edits to your account. It does not upload chat history or peer details. Turns off on restart or sign-out.</string>
+    <string name="em_sync_now" translatable="false">Sync now</string>
+    <string name="em_refresh_approval" translatable="false">Refresh account approval</string>
+    <string name="em_agent_locked" translatable="false">Responder assignments are locked. Selecting this role or enabling the public mesh listener does not grant authorization. A backend-approved, unexpired account is required.</string>
+    <string name="em_assignments" translatable="false">Assigned incidents</string>
+    <string name="em_no_assignments" translatable="false">No coordinator assignments have been received for this approved account.</string>
+    <string name="em_agent_availability" translatable="false">Available for assignments (server confirmed)</string>
+    <string name="em_priority" translatable="false">Priority: %1$s</string>
+    <string name="em_assignment_state" translatable="false">Coordinator state: %1$s</string>
+    <string name="em_reject_reason" translatable="false">Reason for rejection (required)</string>
+    <string name="em_pending_action" translatable="false">Pending update: %1$s. Coordinator state is unchanged until confirmed.</string>
+    <string name="em_discard_action" translatable="false">Discard pending update and refresh</string>
+    <string name="em_loading" translatable="false">Working… Offline SOS remains available.</string>
+    <string name="em_auth_denied" translatable="false">Account authorization was refused or expired. Sign in again. Offline features remain available.</string>
+    <string name="em_conflict" translatable="false">The server has a newer version. Review the conflict before retrying.</string>
+    <string name="em_invalid_response" translatable="false">The backend response could not be verified. No approval or delivery was assumed.</string>
+    <string name="em_offline_error" translatable="false">Backend unreachable. Local work is retained; retry sync when a connection is available.</string>
+    <string name="em_validation_error" translatable="false">Check the fields: descriptions must be plain text up to 280 characters, quantity 0–1000000, password 8–256 characters. The action must be permitted.</string>
+    <string name="em_permission_error" translatable="false">This operation is not currently permitted. Refresh account status and review pending updates.</string>
+    <string name="em_storage_error" translatable="false">Local operation failed. Existing data was not silently reset. Offline mesh chat remains available.</string>
+    <string name="em_guide_error" translatable="false">The bundled guide could not be loaded.</string>
+    <string name="em_stage_queued" translatable="false">Queued locally</string>
+    <string name="em_stage_forwarded" translatable="false">Forwarded through mesh</string>
+    <string name="em_stage_received" translatable="false">Received by a rescue-capable node</string>
+    <string name="em_stage_synced" translatable="false">Synchronized with backend</string>
+    <string name="em_stage_acknowledged" translatable="false">Acknowledged by coordinator or responder</string>
+    <string name="em_stage_assigned" translatable="false">Assigned to rescue agent</string>
+    <string name="em_stage_in_progress" translatable="false">In progress</string>
+    <string name="em_stage_resolved" translatable="false">Resolved</string>
+    <string name="em_pending" translatable="false">Pending</string>
+    <string name="em_approved" translatable="false">Approved</string>
+    <string name="em_rejected" translatable="false">Rejected</string>
+    <string name="em_suspended" translatable="false">Suspended</string>
+    <string name="em_cat_medical" translatable="false">Medical</string>
+    <string name="em_cat_trapped" translatable="false">Trapped / assistance needed</string>
+    <string name="em_cat_flood" translatable="false">Flood</string>
+    <string name="em_cat_fire" translatable="false">Fire</string>
+    <string name="em_cat_evacuation" translatable="false">Evacuation</string>
+    <string name="em_other" translatable="false">Other</string>
+    <string name="em_water" translatable="false">Drinking water</string>
+    <string name="em_food" translatable="false">Food</string>
+    <string name="em_medical_supplies" translatable="false">Medical supplies</string>
+    <string name="em_shelter" translatable="false">Shelter</string>
+    <string name="em_charging" translatable="false">Charging facilities</string>
+    <string name="em_action_accept" translatable="false">Accept assignment</string>
+    <string name="em_action_reject" translatable="false">Reject assignment</string>
+    <string name="em_action_start" translatable="false">Mark in progress</string>
+    <string name="em_action_resolve" translatable="false">Request resolution</string>
+    <string name="em_sync_queued" translatable="false">Queued for backend sync</string>
+    <string name="em_sync_synced" translatable="false">Backend synchronized</string>
+    <string name="em_sync_conflict" translatable="false">Version conflict — review required</string>
+    <string name="em_sync_rejected" translatable="false">Update refused</string>
+</resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_send">Skicka SOS</string>
+    <string name="sos_priority_label">SOS · Offentligt meshnät</string>
+    <string name="sos_public_notice">Offentligt BLE-meshmeddelande. Ingen plats bifogad. Leverans garanteras inte.</string>
+    <string name="sos_requested">SOS-sändning begärd. Leverans obekräftad.</string>
+    <string name="sos_cooldown">Vänta 10 sekunder innan du skickar ett nytt SOS.</string>
+    <string name="sos_failed">SOS kunde inte skickas. Försök igen.</string>
+    <string name="sos_received">SOS mottaget</string>
+    <string name="sos_preset_display">Hjälp begärs. Ingen plats bifogad.</string>
+    <string name="rescue_settings">Räddning och diagnostik</string>
+    <string name="rescue_inbox_count">Räddningsinkorg (%1$d)</string>
+    <string name="rescue_receive">Ta emot som räddningsnod</string>
+    <string name="rescue_role_notice">Annonserar denna telefon som räddningsmål för meshdeltagare. Ansluter inte till officiella räddningstjänster.</string>
+    <string name="rescue_inbox_title">Inkommande SOS-meddelanden</string>
+    <string name="rescue_inbox_off">Aktivera räddningsrollen för att visa mottagna SOS-meddelanden.</string>
+    <string name="rescue_inbox_empty">Inga inkommande SOS-meddelanden i den aktuella meshhistoriken.</string>
+    <string name="research_record">Registrera lokal diagnostik</string>
+    <string name="research_debug_notice">Av som standard. Sparar lokala nätverksmått utan meddelandetext eller identiteter. Registrering stänger av Wi-Fi Aware. Använd syntetisk testtrafik.</string>
+    <string name="research_release_notice">Forskningsregistrering ingår inte i releaseversioner och förblir avstängd.</string>
+    <string name="emergency_close">Stäng</string>
+</resources>

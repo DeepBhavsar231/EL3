@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_send">Gửi SOS</string>
+    <string name="sos_priority_label">SOS · Mạng mesh công khai</string>
+    <string name="sos_public_notice">Tin nhắn công khai qua BLE mesh. Không đính kèm vị trí. Không bảo đảm chuyển đến.</string>
+    <string name="sos_requested">Đã yêu cầu gửi SOS. Chưa xác nhận chuyển đến.</string>
+    <string name="sos_cooldown">Chờ 10 giây trước khi gửi SOS khác.</string>
+    <string name="sos_failed">Không thể gửi SOS. Hãy thử lại.</string>
+    <string name="sos_received">Đã nhận SOS</string>
+    <string name="sos_preset_display">Yêu cầu trợ giúp. Không đính kèm vị trí.</string>
+    <string name="rescue_settings">Cứu hộ và chẩn đoán</string>
+    <string name="rescue_inbox_count">Hộp thư cứu hộ (%1$d)</string>
+    <string name="rescue_receive">Nhận với vai trò nút cứu hộ</string>
+    <string name="rescue_role_notice">Thông báo điện thoại này là điểm nhận cứu hộ cho các thành viên mesh. Không kết nối với dịch vụ khẩn cấp chính thức.</string>
+    <string name="rescue_inbox_title">Tin nhắn SOS đến</string>
+    <string name="rescue_inbox_off">Bật vai trò cứu hộ để xem SOS đã nhận.</string>
+    <string name="rescue_inbox_empty">Không có SOS đến trong lịch sử mesh hiện tại.</string>
+    <string name="research_record">Ghi chẩn đoán cục bộ</string>
+    <string name="research_debug_notice">Mặc định tắt. Lưu cục bộ số liệu mạng, không có nội dung tin nhắn hay danh tính. Việc ghi sẽ tắt Wi-Fi Aware. Dùng lưu lượng thử nghiệm tổng hợp.</string>
+    <string name="research_release_notice">Ghi dữ liệu nghiên cứu bị loại khỏi bản phát hành và luôn tắt.</string>
+    <string name="emergency_close">Đóng</string>
+</resources>

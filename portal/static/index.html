@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b18">
+  <meta name="description" content="RelayAid coordinator portal">
+  <title>RelayAid — Coordination desk</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="login-page" id="login-page">
+    <section class="login-card" aria-labelledby="login-title">
+      <a class="login-brand" href="#"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 3.5 34 9v10.1c0 8.4-5.6 14.4-14 17.4C11.6 33.5 6 27.5 6 19.1V9l14-5.5Z"/><path class="brand-line" d="M12 20h5l3-6 4 12 3-6h2"/><circle cx="12" cy="20" r="1.3"/><circle cx="29" cy="20" r="1.3"/></svg></span><span class="brand-copy"><strong>RelayAid</strong><small>COORDINATOR PORTAL</small></span></a>
+      <p class="eyebrow">SECURE COORDINATOR ACCESS</p><h1 id="login-title">Sign in to your desk</h1><p class="login-subtitle">Use the coordinator account configured for this RelayAid server.</p>
+      <form id="login-form" autocomplete="on">
+        <label for="login-account">Account identifier</label><input id="login-account" name="username" autocomplete="username" required maxlength="200">
+        <label for="login-password">Password</label><input id="login-password" type="password" name="password" autocomplete="current-password" required minlength="8" maxlength="256">
+        <p class="login-error hidden" id="login-error" role="alert"></p>
+        <button class="primary-button login-submit" id="login-submit" type="submit">Sign in</button>
+      </form>
+      <p class="login-footnote">Coordinator access is separate from rescue-agent approval. No sample credentials are included.</p>
+    </section>
+  </main>
+  <div class="app-shell hidden" id="app-shell">
+    <div class="preview-banner live-banner" role="status"><span class="preview-dot live-dot" aria-hidden="true"></span><span id="live-banner-text">Coordinator session active</span><button id="logout" class="reset-button" type="button">Sign out</button></div>
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#overview" aria-label="RelayAid coordination desk">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 3.5 34 9v10.1c0 8.4-5.6 14.4-14 17.4C11.6 33.5 6 27.5 6 19.1V9l14-5.5Z"/><path class="brand-line" d="M12 20h5l3-6 4 12 3-6h2"/><circle cx="12" cy="20" r="1.3"/><circle cx="29" cy="20" r="1.3"/></svg></span>
+        <span class="brand-copy"><strong>RelayAid</strong><small>COORDINATION</small></span>
+      </a>
+      <div class="workspace-switch"><span class="workspace-avatar">R</span><span><strong>Response team</strong><small>Local workspace</small></span><span class="chevron">⌄</span></div>
+      <p class="nav-label">WORKSPACE</p>
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="overview" type="button"><span class="nav-icon">◫</span>Overview</button>
+        <button class="nav-item" data-view="requests" type="button"><span class="nav-icon">⌁</span>SOS requests<span class="nav-count" id="request-count">3</span></button>
+        <button class="nav-item" data-view="responders" type="button"><span class="nav-icon">◎</span>Rescue agents<span class="nav-count alert-count" id="applicant-count">2</span></button>
+        <button class="nav-item" data-view="resources" type="button"><span class="nav-icon">▤</span>Resources</button>
+      </nav>
+      <div class="sidebar-bottom">
+      <div class="connection-card"><span class="connection-icon">◌</span><div><strong>Server connected</strong><small>Coordinator session active</small></div><span class="connection-status connected" aria-label="Connected"></span></div>
+        <div class="profile"><span class="profile-avatar">C</span><span><strong>Coordinator</strong><small>Signed in</small></span><button class="more-button" data-logout type="button">Sign out</button></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>RESPONSE TEAM</span><span class="crumb-slash">/</span><span id="crumb-current">OVERVIEW</span></div>
+        <div class="topbar-actions"><span class="live-indicator connected"><i></i> Server connected</span><button class="icon-button" type="button" aria-label="Refresh coordinator data" id="refresh-data">↻</button><span class="top-avatar">C</span></div>
+      </header>
+      <section class="page-heading">
+        <div><p class="eyebrow" id="page-eyebrow">COORDINATOR VIEW <span class="eyebrow-divider">/</span> OPERATIONS</p><h1 id="page-title">Coordination desk</h1><p id="page-subtitle" class="subtitle">Requests and resources synced to this server.</p></div>
+        <button class="quiet-button" id="refresh-overview" type="button"><span>↻</span> Refresh</button>
+      </section>
+
+      <div class="preview-note"><span class="note-icon">i</span><span><strong>Delivery status:</strong> only synchronized requests appear here. A mesh submission by itself does not confirm coordinator receipt.</span></div>
+
+      <section class="view-panel" id="overview-view" aria-label="Overview">
+        <div class="metric-grid">
+          <article class="metric-card"><div class="metric-top"><span>Open SOS requests</span><span class="metric-icon coral">⌁</span></div><div class="metric-value" id="metric-requests">00</div><div class="metric-foot"><span class="metric-dot coral-dot"></span>Needs coordinator review</div></article>
+          <article class="metric-card"><div class="metric-top"><span>Agent applications</span><span class="metric-icon amber">◎</span></div><div class="metric-value" id="metric-applicants">00</div><div class="metric-foot"><span class="metric-dot amber-dot"></span>Awaiting approval</div></article>
+          <article class="metric-card"><div class="metric-top"><span>Approved responders</span><span class="metric-icon green">↗</span></div><div class="metric-value" id="metric-agents">00</div><div class="metric-foot"><span class="metric-dot green-dot"></span>Authorized by coordinator</div></article>
+          <article class="metric-card"><div class="metric-top"><span>Resource listings</span><span class="metric-icon blue">▤</span></div><div class="metric-value" id="metric-resources">00</div><div class="metric-foot"><span class="metric-dot blue-dot"></span>Shared with coordinators</div></article>
+        </div>
+
+        <div class="section-heading"><div><h2>Needs attention</h2><p>Review requests and applications first.</p></div><span class="updated-label"><i></i> Latest server data</span></div>
+        <div class="overview-grid">
+          <section class="panel requests-panel">
+            <div class="panel-heading"><div><h3>Incoming SOS</h3><p>Recent requests synchronized to this server</p></div><button class="text-link" data-open="requests" type="button">View all <span>→</span></button></div>
+            <div class="request-list" id="overview-requests"></div>
+          </section>
+          <section class="panel applicants-panel">
+            <div class="panel-heading"><div><h3>Agent applications</h3><p>Review access requests</p></div><button class="circle-link" data-open="responders" type="button" aria-label="View all applications">→</button></div>
+            <div class="applicant-list" id="overview-applicants"></div>
+            <button class="outline-action" data-open="responders" type="button">Review applications <span>→</span></button>
+          </section>
+        </div>
+        <section class="panel resource-panel">
+          <div class="panel-heading"><div><h3>Community resources</h3><p>Availability reported by synced listings</p></div><button class="text-link" data-open="resources" type="button">Open resource board <span>→</span></button></div>
+          <div class="resource-strip" id="overview-resources"></div>
+        </section>
+      </section>
+
+      <section class="view-panel hidden" id="requests-view" aria-label="SOS requests">
+        <div class="toolbar"><div class="filter-tabs" id="request-filters"><button class="filter-tab selected" data-filter="all">All <span>0</span></button><button class="filter-tab" data-filter="unassigned">Unassigned <span>0</span></button><button class="filter-tab" data-filter="assigned">Assigned <span>0</span></button></div><label class="search-box"><span>⌕</span><input id="request-search" type="search" placeholder="Search requests" aria-label="Search requests"></label></div>
+        <section class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>REQUEST</th><th>CATEGORY</th><th>PRIORITY</th><th>STATUS</th><th>RECEIVED</th><th></th></tr></thead><tbody id="requests-table"></tbody></table></div><div class="table-foot"><span id="request-total">Showing 0 requests</span><span>Synced server records</span></div></section>
+      </section>
+
+      <section class="view-panel hidden" id="responders-view" aria-label="Rescue agents">
+        <div class="responders-intro"><div class="intro-icon">◎</div><div><h2>Rescue agent access</h2><p>Review applications. Approval changes account access to responder assignments in RelayAid.</p></div></div>
+        <section class="panel table-panel"><div class="panel-heading"><div><h3>Pending applications</h3><p>Rescue-agent accounts waiting for review.</p></div><span class="status-pill pending"><i></i><span id="pending-label">0 pending</span></span></div><div class="application-list" id="applications-list"></div></section>
+        <section class="panel table-panel approved-panel"><div class="panel-heading"><div><h3>Approved responders</h3><p>Accounts with coordinator approval</p></div></div><div class="agent-grid" id="approved-grid"></div></section>
+        <section class="panel table-panel inactive-panel"><div class="panel-heading"><div><h3>Declined or suspended accounts</h3><p>Return an account to pending review if it should be reconsidered.</p></div></div><div class="application-list" id="inactive-list"></div></section>
+      </section>
+
+      <section class="view-panel hidden" id="resources-view" aria-label="Resources">
+        <div class="resource-summary"><div><h2>Community resource board</h2><p>Listings synchronized through the emergency backend.</p></div><button class="primary-button" id="add-resource" type="button"><span>＋</span> Add listing</button></div>
+        <div class="resource-category-grid" id="resource-categories"></div>
+        <section class="panel table-panel"><div class="panel-heading"><div><h3>All listings</h3><p>Availability may change; confirm before relying on a listing.</p></div><span class="subtle-label">Synced from this server</span></div><div class="resource-cards" id="resource-cards"></div></section>
+      </section>
+
+      <footer class="page-footer"><span>RelayAid coordination portal <span class="footer-separator">·</span> Coordinator access</span><span>Offline mesh messages may not reach a coordinator.</span></footer>
+    </main>
+  </div>
+
+  <dialog id="detail-dialog" class="detail-dialog"><div id="dialog-content"></div><button class="dialog-close" id="dialog-close" type="button" aria-label="Close">×</button></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

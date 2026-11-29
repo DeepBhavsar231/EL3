@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_send">Magpadala ng SOS</string>
+    <string name="sos_priority_label">SOS · Pampublikong mesh</string>
+    <string name="sos_public_notice">Pampublikong mensahe sa BLE mesh. Walang kalakip na lokasyon. Hindi garantisado ang paghahatid.</string>
+    <string name="sos_requested">Hiniling ang pagpapadala ng SOS. Hindi pa kumpirmado ang paghahatid.</string>
+    <string name="sos_cooldown">Maghintay ng 10 segundo bago magpadala muli ng SOS.</string>
+    <string name="sos_failed">Hindi maipadala ang SOS. Subukang muli.</string>
+    <string name="sos_received">Natanggap na SOS</string>
+    <string name="sos_preset_display">Humihingi ng tulong. Walang kalakip na lokasyon.</string>
+    <string name="rescue_settings">Pagsagip at diagnostic</string>
+    <string name="rescue_inbox_count">Inbox ng pagsagip (%1$d)</string>
+    <string name="rescue_receive">Tumanggap bilang rescue node</string>
+    <string name="rescue_role_notice">Ipinapahayag ang teleponong ito bilang destinasyon ng pagsagip sa mga kalahok ng mesh. Hindi ito kumokonekta sa opisyal na serbisyong pang-emergency.</string>
+    <string name="rescue_inbox_title">Mga papasok na SOS</string>
+    <string name="rescue_inbox_off">I-on ang papel ng pagsagip upang makita ang natanggap na SOS.</string>
+    <string name="rescue_inbox_empty">Walang papasok na SOS sa kasalukuyang kasaysayan ng mesh.</string>
+    <string name="research_record">Irekord ang lokal na diagnostic</string>
+    <string name="research_debug_notice">Naka-off bilang default. Lokal na nagtatago ng sukatan ng network nang walang teksto ng mensahe o pagkakakilanlan. Pinapatay ng pagrekord ang Wi-Fi Aware. Gumamit ng sintetikong trapiko sa pagsubok.</string>
+    <string name="research_release_notice">Hindi kasama ang pagrekord ng pananaliksik sa release build at nananatiling naka-off.</string>
+    <string name="emergency_close">Isara</string>
+</resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_send">ส่ง SOS</string>
+    <string name="sos_priority_label">SOS · เมชสาธารณะ</string>
+    <string name="sos_public_notice">ข้อความสาธารณะผ่านเมช BLE ไม่มีตำแหน่งแนบ ไม่รับประกันการส่งถึง</string>
+    <string name="sos_requested">ร้องขอส่ง SOS แล้ว ยังไม่ยืนยันการส่งถึง</string>
+    <string name="sos_cooldown">รอ 10 วินาทีก่อนส่ง SOS อีกครั้ง</string>
+    <string name="sos_failed">ไม่สามารถส่ง SOS ได้ โปรดลองอีกครั้ง</string>
+    <string name="sos_received">ได้รับ SOS</string>
+    <string name="sos_preset_display">ขอความช่วยเหลือ ไม่มีตำแหน่งแนบ</string>
+    <string name="rescue_settings">กู้ภัยและการวินิจฉัย</string>
+    <string name="rescue_inbox_count">กล่องข้อความกู้ภัย (%1$d)</string>
+    <string name="rescue_receive">รับในฐานะโหนดกู้ภัย</string>
+    <string name="rescue_role_notice">ประกาศโทรศัพท์นี้เป็นปลายทางกู้ภัยให้ผู้ร่วมเมช ไม่ได้เชื่อมต่อกับบริการฉุกเฉินอย่างเป็นทางการ</string>
+    <string name="rescue_inbox_title">ข้อความ SOS ขาเข้า</string>
+    <string name="rescue_inbox_off">เปิดบทบาทกู้ภัยเพื่อดู SOS ที่ได้รับ</string>
+    <string name="rescue_inbox_empty">ไม่มี SOS ขาเข้าในประวัติเมชปัจจุบัน</string>
+    <string name="research_record">บันทึกการวินิจฉัยในเครื่อง</string>
+    <string name="research_debug_notice">ปิดโดยค่าเริ่มต้น เก็บข้อมูลวัดเครือข่ายในเครื่องโดยไม่มีข้อความหรือข้อมูลระบุตัวตน การบันทึกจะปิด Wi-Fi Aware ใช้การรับส่งข้อมูลทดสอบสังเคราะห์</string>
+    <string name="research_release_notice">การบันทึกวิจัยไม่รวมอยู่ในรุ่นเผยแพร่และยังคงปิดอยู่</string>
+    <string name="emergency_close">ปิด</string>
+</resources>
