@@ -69,3 +69,12 @@ Offline mesh requests appear in
 the portal only after a phone account explicitly synchronizes them. A message
 seen by a mesh peer is not automatically delivered to this server. The backend
 does not ingest peer messages or location data.
+
+
+
+## Run the rescue simulator offline
+
+1. Download [RelayAid-Rescue-Simulation.html](RelayAid-Rescue-Simulation.html) and open the saved file in your browser.
+2. Select **Synthetic exercise** and click **Compare dispatch** to compare dispatch strategies.
+3. Select **Live relay network** and click **Send test packet** to watch the browser relay chain.
+
