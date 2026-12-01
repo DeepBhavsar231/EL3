@@ -1,0 +1,4067 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12342a">
+  <meta name="description" content="A RelayAid field exercise with simulated SOS relays, terrain-specific rescue assets, and priority dispatch.">
+  <title>Rescue simulation · RelayAid</title>
+  <style>
+:root {
+  color-scheme: light;
+  --ink: #172f26;
+  --dim: #4d665b;
+  --muted: #60766b;
+  --green: #215e45;
+  --deep: #12342a;
+  --mint: #e0efe5;
+  --paper: #f0f4ef;
+  --panel: #fbfdf9;
+  --rule: #d5e2d9;
+  --red: #a33536;
+  --orange: #965018;
+  --low: #256b47;
+  --shadow: 0 7px 18px #20202017;
+  font: 16px/1.45 "Segoe UI", "Helvetica Neue", system-ui, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; }
+button, input, select { font: inherit; }
+button, select, summary, input[type=range] { cursor: pointer; }
+button:disabled { cursor: default; }
+a { color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid #299370; outline-offset: 3px; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.topbar { background: var(--deep); color: #f1fbf4; }
+.topbar-inner, .workspace { width: min(1570px, calc(100% - 56px)); margin-inline: auto; }
+.topbar-inner { display: flex; align-items: center; gap: 26px; min-height: 64px; padding-block: 10px; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 1.22rem; font-weight: 740; letter-spacing: -.025em; }
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  grid-template-columns: repeat(3, 5px);
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: #285644;
+  border: 1px solid #45836a;
+  border-radius: 10px;
+}
+.brand-mark i { display: block; height: 8px; border-radius: 6px; background: #aff0cd; }
+.brand-mark i:nth-child(2) { height: 17px; }
+.brand-mark i:nth-child(3) { height: 12px; }
+.topnav { display: flex; gap: 14px; align-items: center; font-size: .9rem; }
+.topnav a { text-decoration: none; color: #d1e5d8; padding: 8px 0; }
+.topnav a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.current-page { color: #eefbf2; background: #315746; padding: 5px 11px; border-radius: 7px; font-weight: 640; }
+.source-picker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-inline-start: auto;
+  color: #d1e5d8;
+  font-size: .82rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.source-picker select {
+  width: auto;
+  min-height: 36px;
+  padding: 5px 8px;
+  appearance: auto;
+  border-color: #618171;
+  background: #25483a;
+  color: #f1fbf4;
+  color-scheme: dark;
+  font-size: .875rem;
+}
+
+.workspace { display: grid; gap: 18px; padding-block: 25px 32px; }
+.exercise-content { display: contents; }
+.page-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px 24px; flex-wrap: wrap; }
+.exercise-actions { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+.comparison-link { display: inline-flex; align-items: center; text-decoration: none; }
+h1 { line-height: 1.08; font-size: 2.55rem; letter-spacing: -.035em; font-weight: 730; }
+.page-heading p { color: var(--dim); margin-top: 6px; }
+h2 { font-size: 1.1rem; line-height: 1.25; letter-spacing: -.02em; font-weight: 700; }
+.phase {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  padding: 7px 12px;
+  border-radius: 99px;
+  color: var(--dim);
+  font-size: .875rem;
+  font-weight: 650;
+}
+.phase-dot { width: 8px; height: 8px; background: #748980; border-radius: 50%; }
+.phase[data-phase=running] { background: var(--mint); color: var(--green); }
+.phase[data-phase=running] .phase-dot, .phase[data-phase=complete] .phase-dot { background: #2d8b60; }
+.phase[data-phase=paused] .phase-dot { background: #ac6128; }
+
+.scenario-card, .console, .analysis-card {
+  border: 1px solid var(--rule);
+  background: var(--panel);
+  border-radius: 16px;
+}
+.scenario-card { padding: 14px 18px 16px; }
+.scenario-heading { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px 14px; align-items: center; margin-bottom: 11px; }
+.scenario-heading > div { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 14px; }
+.scenario-heading p { color: var(--dim); font-size: .9rem; }
+.scenario-heading .form-error { color: var(--red); font-weight: 650; }
+.configuration { width: 100%; border-collapse: collapse; }
+.configuration th { font-weight: 640; text-align: start; color: var(--dim); font-size: .875rem; }
+.configuration th, .configuration td { padding-inline: 0 18px; vertical-align: middle; }
+.configuration th { padding-bottom: 5px; }
+.configuration td:last-child, .configuration th:last-child { padding-inline-end: 0; }
+.configuration .run-cell { text-align: end; width: 1px; }
+.scenario-options { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px 15px; margin-top: 8px; }
+.scenario-note { color: var(--dim); font-size: .83rem; }
+.drill-option { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); font-size: .83rem; font-weight: 650; cursor: pointer; }
+.drill-option input { margin: 0; width: 16px; height: 16px; accent-color: #286451; }
+.priority-inputs { display: flex; flex-wrap: wrap; gap: 6px; }
+.priority-input {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px 3px 8px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: #f3f7f1;
+  color: var(--color);
+}
+.priority-input > span { display: flex; align-items: center; gap: 6px; font-size: .875rem; font-weight: 650; }
+.priority-input input[type=number] { width: 3rem; padding: 4px 4px 4px 6px; min-height: 32px; border-radius: 5px; font-size: .925rem; appearance: textfield; }
+.priority-input input::-webkit-inner-spin-button, .priority-input input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.red { --color: var(--red); }
+.orange { --color: var(--orange); }
+.green { --color: var(--low); }
+.priority-mark { display: inline-block; flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; background: var(--color); }
+.orange .priority-mark { border-radius: 2px; transform: rotate(45deg) scale(.85); }
+.green .priority-mark { border-radius: 2px; }
+input[type=number], select {
+  max-width: 100%;
+  min-height: 42px;
+  padding: 7px 8px;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid #c6d8cd;
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+#team-count { width: 4.2rem; }
+.select-wrap { position: relative; }
+.select-wrap::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border: solid #3f6656;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+select { width: 100%; padding-inline: 10px 27px; appearance: none; font-size: .925rem; }
+input:disabled, select:disabled { opacity: .68; cursor: default; }
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  color: var(--ink);
+  background: #fff;
+  font-size: .875rem;
+  font-weight: 680;
+  white-space: nowrap;
+}
+.button:hover:not(:disabled) { background: var(--mint); }
+.button:disabled { opacity: .5; }
+.button.primary { color: #fff; background: #205a43; border-color: #205a43; min-width: 142px; }
+.button.primary:hover:not(:disabled) { background: #164833; }
+.play-glyph { width: 0; height: 0; border-left: 8px solid currentColor; border-block: 5px solid transparent; }
+
+.exercise-stage {
+  display: grid;
+  grid-template-areas: "request console rescuer";
+  grid-template-columns: minmax(207px, 1fr) minmax(420px, 4.1fr) minmax(207px, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.console { grid-area: console; padding: 15px; overflow: hidden; min-width: 0; }
+.console-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.console-heading h2 { font-size: 1.34rem; }
+.console-heading p { margin-top: 2px; color: var(--dim); font-size: .875rem; }
+.map-controls { display: flex; gap: 6px; }
+.map-controls .button { min-height: 37px; }
+.stat-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--rule); border-radius: 9px; margin-bottom: 9px; }
+.stat-strip > div { display: grid; gap: 1px; padding: 7px 10px; }
+.stat-strip > div + div { border-inline-start: 1px solid var(--rule); }
+.stat-strip strong { font-variant-numeric: tabular-nums; font-size: 1.14rem; line-height: 1.2; }
+.stat-strip span { color: var(--dim); font-size: .875rem; }
+.field-toolbar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 7px; }
+.field-group { display: flex; gap: 4px; }
+.field-button {
+  min-height: 32px;
+  padding: 4px 8px;
+  color: var(--dim);
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  font-size: .79rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.field-button[aria-pressed=true] { color: #255642; background: #e8f0e9; border-color: #c4d8ca; }
+.field-button:hover:not(:disabled) { background: #dcece0; color: #153d2c; }
+.field-button:disabled { opacity: .54; }
+.field-button.replay-button { background: #e7f2eb; border-color: #c3d9ca; color: #204d3b; }
+.field-button.replay-button:hover { background: #d9eadf; }
+.map-network { color: var(--dim); font-size: .78rem; font-variant-numeric: tabular-nums; }
+.zoom-group { margin-inline-start: auto; }
+.zoom-step { min-width: 31px; font-size: .98rem; line-height: 1; }
+.field-map {
+  position: relative;
+  width: 100%;
+  min-height: 240px;
+  aspect-ratio: 66 / 40;
+  max-height: 520px;
+  overflow: hidden;
+  border: 1px solid #cbd8c4;
+  border-radius: 11px;
+  background: #dee6df;
+}
+canvas { display: block; width: 100%; height: 100%; }
+.field-map canvas { cursor: crosshair; }
+.map-label, .map-compass {
+  pointer-events: none;
+  position: absolute;
+  top: 9px;
+  color: #203d33;
+  background: #fbfef3e8;
+  border: 1px solid #bbcbb6;
+  border-radius: 5px;
+  font-weight: 680;
+  font-size: .79rem;
+  padding: 4px 8px;
+}
+.map-label { left: 9px; }
+.map-compass { right: 9px; padding-inline: 6px; }
+.packet-hud {
+  position: absolute;
+  inset: auto auto 8px 9px;
+  display: grid;
+  max-width: calc(100% - 18px);
+  padding: 7px 9px;
+  pointer-events: none;
+  border-radius: 6px;
+  color: #f4fbf6;
+  background: #143b31;
+  font-size: .77rem;
+}
+.packet-hud > span { color: #d7eee0; }
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 13px;
+  padding: 8px 0 0;
+  list-style: none;
+  color: var(--dim);
+  font-size: .82rem;
+}
+.map-legend li { display: inline-flex; align-items: center; gap: 5px; }
+.offline-legend { width: 9px; height: 9px; background: #fff; border: 1.5px solid #566c63; border-radius: 50%; }
+.relay-legend { width: 9px; height: 9px; background: #e7f6ef; border: 1.5px solid #146b66; transform: rotate(45deg); }
+.mesh-legend { width: 15px; border-top: 2px dashed #176a7b; }
+.shelter-legend { width: 11px; height: 11px; background: #fafbf2; border: 2px solid #2d624b; transform: rotate(45deg) scale(.8); }
+.fleet-list { display: flex; flex-wrap: wrap; gap: 3px 12px; padding: 4px 0 0; list-style: none; color: var(--dim); font-size: .79rem; }
+.fleet-list li { display: inline-flex; gap: 5px; align-items: center; }
+.fleet-list li::before { content: ""; width: 9px; height: 9px; border-radius: 2px; background: #225647; }
+.fleet-list [data-asset=boat]::before { background: #125d7f; }
+.fleet-list [data-asset=helicopter]::before { background: #4e4d91; }
+.fleet-list [data-asset=crane]::before { background: #8a4d18; }
+.fleet-list [data-asset=technical]::before { background: #3a5278; }
+.field-report {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px 12px;
+  flex-wrap: wrap;
+  margin-top: 9px;
+  padding: 8px 9px;
+  border: 1px solid #d8e3db;
+  border-radius: 8px;
+  background: #f2f6f1;
+  font-size: .84rem;
+}
+.field-report-copy { display: flex; align-items: baseline; gap: 8px; }
+.field-report-copy p { color: var(--dim); font-size: .8rem; }
+.event-dot { flex: 0 0 auto; width: 8px; height: 8px; border: 1px solid #4b6b5d; border-radius: 50%; }
+.field-report[data-stage=active] { background: #faf0e4; border-color: #e7cbaa; color: #633d19; }
+.field-report[data-stage=active] .field-report-copy p { color: #714823; }
+.field-report[data-stage=active] .event-dot { border-color: #914f25; background: #a75c2a; animation: alert-pulse 650ms cubic-bezier(.16, 1, .3, 1); }
+.field-report[data-stage=clear] .event-dot { background: #287456; border-color: #287456; }
+@keyframes alert-pulse {
+  from { box-shadow: 0 0 0 0 #b26633a0; }
+  to { box-shadow: 0 0 0 6px #b2663300; }
+}
+.timeline { margin-top: 9px; }
+.time-label { display: flex; align-items: center; gap: 8px; color: var(--dim); font-weight: 650; font-size: .875rem; }
+.time-label span { font-variant-numeric: tabular-nums; }
+.speed-label { margin-inline-start: auto; }
+#playback-speed { width: auto; min-height: 30px; appearance: auto; padding: 3px 5px; font-size: .8rem; }
+input[type=range] { width: 100%; accent-color: #2b6c4e; margin: 5px 0 0; min-height: 21px; }
+.map-inspection { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; padding-top: 9px; border-top: 1px solid var(--rule); }
+.dispatch-row { font-size: .84rem; overflow-wrap: anywhere; }
+.dispatch-label { color: var(--dim); font-weight: 650; }
+.dispatch-row p { margin-top: 2px; color: var(--green); font-weight: 650; }
+.network-jump { display: inline-block; margin-top: 4px; color: #245c49; text-underline-offset: 3px; }
+
+.requester-pane { grid-area: request; }
+.rescuer-pane { grid-area: rescuer; }
+.role-pane { min-width: 0; }
+.role-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 10px; margin: 2px 1px 8px; flex-wrap: wrap; }
+.role-heading h2 { font-size: 1rem; }
+.role-heading > span { color: var(--dim); font-size: .79rem; }
+.phone {
+  border: 2px solid #214537;
+  border-radius: 22px;
+  background: #f9fcf7;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.phone-status { min-height: 37px; padding: 6px 12px; display: flex; justify-content: space-between; align-items: center; background: #17392e; color: #f4fbf4; font-size: .875rem; font-weight: 650; }
+.phone-radio-label { text-align: end; font-size: .75rem; color: #c8e8d4; }
+.phone-body { display: grid; gap: 7px; padding: 10px; }
+.phone-label { font-size: .875rem; color: var(--dim); font-weight: 650; }
+.phone-body select { min-height: 39px; }
+.phone-hero { padding: 9px 10px; min-height: 60px; background: #e6f0e8; color: #24583f; border-radius: 9px; }
+.phone-hero[data-priority=red] { color: #872b31; background: #f6e4e5; }
+.phone-hero[data-priority=orange] { color: #844719; background: #f6eadb; }
+.phone-hero[data-priority=green] { color: #255c41; background: #e5f1e6; }
+.phone-hero[data-safe=true] { color: #255c41; background: #e5f1e6; }
+.phone-kicker { display: block; font-size: .875rem; font-weight: 640; }
+.phone-hero h3 { font-size: 1rem; line-height: 1.25; letter-spacing: -.01em; }
+.requester-clock {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 10px 9px;
+  border-radius: 8px;
+  background: #173b30;
+  color: #f3faf5;
+}
+.clock-caption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; align-items: baseline; font-size: .81rem; font-weight: 660; }
+.clock-caption > :last-child { color: #c6e3d2; font-size: .7rem; white-space: nowrap; }
+.requester-clock time { font-size: 1.77rem; font-weight: 730; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.requester-clock time[data-long=true] { font-size: 1.46rem; }
+.requester-clock[data-hold=true] { background: #604224; }
+.requester-clock[data-hold=true] .clock-caption > :last-child { color: #f4ddc2; }
+.requester-clock[data-mode=complete] { background: #2e5338; }
+.crew-mission { padding: 8px 9px 9px; border: 1px solid #cedbd1; border-radius: 8px; background: #edf3ee; }
+.crew-mission > strong, .mission-label { display: block; }
+.crew-mission > strong { color: #254638; font-size: .87rem; }
+.mission-label, .mission-route span { color: var(--dim); font-size: .77rem; }
+.mission-route { display: grid; gap: 4px; margin-top: 4px; }
+.mission-route progress { width: 100%; height: 6px; appearance: none; accent-color: #317759; border: 0; border-radius: 4px; background: #d8e5dc; }
+.mission-route progress::-webkit-progress-bar { background: #d8e5dc; border-radius: 4px; }
+.mission-route progress::-webkit-progress-value { background: #317759; border-radius: 4px; }
+.mission-route progress::-moz-progress-bar { background: #317759; border-radius: 4px; }
+.phone-map { height: 147px; border: 1px solid #c9d7c5; border-radius: 8px; overflow: hidden; background: #e4ebd9; }
+.phone-positions { display: grid; gap: 0; border-block: 1px solid var(--rule); }
+.phone-positions div { padding-block: 8px; min-width: 0; }
+.phone-positions div + div { border-top: 1px solid var(--rule); }
+.phone-positions dt, .phone-note { color: var(--dim); font-size: .875rem; }
+.phone-positions dd { color: var(--ink); font-weight: 650; font-size: .875rem; overflow-wrap: anywhere; }
+.phone-note { min-height: 2.7em; line-height: 1.32; }
+.phone-signal { min-height: 1.4em; font-size: .79rem; color: #315f51; font-weight: 650; overflow-wrap: anywhere; }
+.phone-message { padding-top: 8px; border-top: 1px solid var(--rule); color: #315547; font-size: .8rem; overflow-wrap: anywhere; }
+.phone-message p { margin-top: 2px; color: var(--dim); }
+.phone-home { width: 52px; height: 4px; border-radius: 4px; margin: 2px auto 8px; background: #9bb2a4; }
+
+.network-section { padding: 14px 16px; border: 1px solid var(--rule); border-radius: 14px; background: var(--panel); scroll-margin-top: 10px; }
+.network-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin-bottom: 12px; }
+.network-heading p { margin-top: 3px; color: var(--dim); font-size: .84rem; }
+.packet-layout { display: grid; grid-template-columns: minmax(233px, .85fr) minmax(0, 1.75fr); gap: 13px 20px; }
+.packet-message, .packet-route { min-width: 0; }
+.packet-message > label { display: inline-block; margin-bottom: 4px; color: var(--dim); font-size: .8rem; font-weight: 650; }
+#packet-mode { min-height: 34px; font-size: .86rem; }
+.packet-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-top: 10px; }
+.packet-header > strong { font-variant-numeric: tabular-nums; }
+#packet-status { color: #355e50; font-size: .8rem; font-weight: 650; }
+#packet-status[data-stage=queued] { color: #8b4d29; }
+#packet-status[data-stage=delivered] { color: #22674c; }
+.packet-address { color: var(--dim); font-size: .81rem; font-variant-numeric: tabular-nums; }
+#packet-payload { margin: 7px 0; padding: 8px 10px; border-radius: 6px; color: #234336; background: #eef4ee; font-size: .88rem; line-height: 1.4; }
+.packet-controls { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.packet-route-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; align-items: baseline; }
+.packet-route-heading h3 { font-size: .99rem; }
+.packet-route-heading span { color: var(--dim); font-size: .83rem; }
+.packet-chain { display: flex; flex-wrap: wrap; gap: 4px 6px; padding: 0; margin: 7px 0; list-style: none; }
+.packet-chain li { display: flex; align-items: baseline; gap: 4px; padding: 3px 6px; border: 1px solid #d3e1d8; border-radius: 5px; color: #3e5c50; font-size: .75rem; white-space: nowrap; }
+.packet-chain small { color: inherit; font-size: .7rem; }
+.packet-chain li[data-stage=done] { background: #eef5ed; color: #294f40; }
+.packet-chain li[data-stage=current], .packet-chain li[data-stage=received] { border-color: #1f6b58; color: #fff; background: #1f5847; }
+.hop-table-region { overflow: auto; max-height: 285px; border: 1px solid #d3e1d8; border-radius: 7px; }
+.hop-table { width: 100%; min-width: 454px; border-collapse: separate; border-spacing: 0; text-align: start; font-size: .81rem; }
+.hop-short-label { display: none; }
+.hop-table thead th { position: sticky; top: 0; background: #edf3ed; color: #38584b; }
+.hop-table th, .hop-table td { text-align: start; white-space: nowrap; padding: 7px 8px; }
+.hop-table tbody tr + tr > * { border-top: 1px solid #dce7df; }
+.hop-table tbody [data-stage=current] { background: #e4f0e9; color: #1b4838; font-weight: 680; }
+.hop-table tbody [data-stage=done] { color: #365f50; }
+.hop-table td[data-radio=ble] { color: #136457; }
+.hop-table td[data-radio=wifi] { color: #4d4c88; }
+.hop-table td[data-radio=lora] { color: #82521b; }
+.packet-tech-note { margin-top: 6px; color: var(--dim); font-size: .79rem; }
+
+.operations-grid { display: grid; grid-template-columns: minmax(0, 1.07fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.operations-panel { min-width: 0; padding: 14px 16px; border: 1px solid var(--rule); border-radius: 14px; background: var(--panel); }
+.operations-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; }
+.operations-heading p, .relay-advisor p { color: var(--dim); font-size: .84rem; margin-top: 3px; }
+.forecast-status { border: 1px solid var(--rule); padding: 4px 8px; border-radius: 20px; font-size: .79rem; color: #426156; }
+.forecast-status[data-status=assigned], .forecast-status[data-status=contact] { background: #e7f1ed; color: #225846; }
+.forecast-status[data-status=evacuating], .forecast-status[data-status=safe] { background: #e9f1e2; color: #35592a; }
+.forecast-timing { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-block: 12px 10px; padding-block: 9px; border-block: 1px solid var(--rule); }
+.forecast-timing dt { color: var(--dim); font-size: .78rem; }
+.forecast-timing dd { margin-top: 2px; color: var(--ink); font-size: .9rem; font-weight: 680; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.forecast-reason, .forecast-adjustment { font-size: .84rem; color: var(--dim); }
+.forecast-adjustment { color: #784621; margin-top: 4px; }
+.relay-advisor { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 8px 12px; padding-top: 10px; margin-top: 12px; border-top: 1px solid var(--rule); }
+.relay-advisor h3 { font-size: .91rem; }
+.relay-advisor > div { flex: 1 1 225px; }
+.activity-panel .select-wrap { min-width: 7.8rem; }
+.activity-panel select { min-height: 34px; font-size: .83rem; }
+.activity-list { list-style: none; padding: 0; margin-top: 10px; border-top: 1px solid var(--rule); }
+.activity-list li + li { border-top: 1px solid var(--rule); }
+.activity-empty { padding-block: 9px 3px; color: var(--dim); font-size: .86rem; }
+.activity-event {
+  display: grid;
+  grid-template-columns: 5.1rem minmax(0, 1fr);
+  align-items: baseline;
+  width: 100%;
+  gap: 0 8px;
+  padding: 9px 7px;
+  border: 0;
+  color: var(--ink);
+  background: transparent;
+  text-align: start;
+  font-size: .84rem;
+}
+.activity-event:hover, .activity-event:focus-visible { background: #edf4ef; }
+.activity-event[data-kind=reroute] { color: #1b596b; }
+.activity-event[data-kind=hazard], .activity-event[data-kind=hold] { color: #82451e; }
+.activity-event[data-animate=true] { animation: activity-arrival 280ms cubic-bezier(.16, 1, .3, 1) both; }
+.activity-time, .activity-event small { color: var(--dim); font-size: .79rem; font-variant-numeric: tabular-nums; }
+.activity-event small { grid-column: 2; }
+@keyframes activity-arrival {
+  from { opacity: .6; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.analysis-card {
+  --adaptive: #207369;
+  --conventional: #60518b;
+  padding: 20px 24px;
+  scroll-margin-block-start: 14px;
+}
+.analysis-title, .live-heading, .live-monitor-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 24px;
+}
+.analysis-title h2 { font-size: 1.35rem; }
+.analysis-title > div p, .live-heading p, .live-monitor-heading p { color: var(--dim); margin-top: 4px; }
+.analysis-result {
+  width: fit-content;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #e8eeea;
+  color: var(--ink);
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+.analysis-result[data-trend=faster] { background: #e1f0ea; color: #1d5e50; }
+.analysis-result[data-trend=slower] { background: #f6ede0; color: #754015; }
+.comparison-metrics {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(230px, 1fr);
+  gap: 24px;
+  margin-top: 18px;
+  padding-block: 17px;
+  border-block-start: 1px solid var(--rule);
+}
+.comparison-metrics:has(.critical-score[hidden]) { grid-template-columns: minmax(0, 760px); }
+.comparison-metrics h3 { font-size: 1rem; font-weight: 700; }
+.comparison { display: grid; align-content: start; gap: 8px; min-width: 0; }
+.comparison-metrics p { color: var(--dim); font-size: .875rem; }
+.comparison p { margin-top: -5px; }
+.comparison-row {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) 5.3rem;
+  align-items: center;
+  gap: 12px;
+  font-size: .9rem;
+}
+.comparison-row strong, .critical-score dd {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.strategy-label { display: inline-flex; align-items: center; gap: 9px; }
+.strategy-icon { flex: none; width: 11px; height: 11px; }
+.strategy-icon.ai { background: var(--adaptive); border-radius: 2px; transform: rotate(45deg); }
+.strategy-icon.conventional { background: var(--conventional); border-radius: 50%; }
+.comparison meter { display: block; width: 100%; height: 13px; accent-color: var(--strategy-color); }
+#ai-meter { --strategy-color: var(--adaptive); }
+#arrival-meter { --strategy-color: var(--conventional); }
+.comparison meter::-webkit-meter-bar { background: #e8eee9; border: 0; border-radius: 4px; }
+.comparison meter::-webkit-meter-optimum-value { background: var(--strategy-color); border-radius: 4px; }
+.comparison meter::-moz-meter-bar { background: var(--strategy-color); border-radius: 4px; }
+.critical-score { padding-inline-start: 24px; border-inline-start: 1px solid var(--rule); }
+.critical-score p { margin-top: 3px; }
+.critical-score dl { display: grid; gap: 6px; margin-top: 12px; max-width: 320px; }
+.critical-score dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: .9rem; }
+.critical-score dd { font-weight: 720; }
+.method { padding-top: 10px; border-top: 1px solid var(--rule); }
+.method summary { width: fit-content; color: var(--dim); font-size: .875rem; font-weight: 650; }
+.method p { color: var(--dim); font-size: .875rem; max-width: 92ch; margin-top: 6px; }
+.method p:empty { display: none; }
+
+.live-content { display: grid; gap: 20px; width: min(100%, 1020px); margin-inline: auto; }
+.live-monitor { border: 1px solid var(--rule); border-radius: 16px; background: var(--panel); padding: 22px 24px; min-width: 0; }
+.live-monitor-heading h2 { font-size: 1.3rem; }
+.live-monitor-heading p { font-size: .875rem; font-variant-numeric: tabular-nums; }
+.live-state {
+  color: var(--dim);
+  background: #e9efe9;
+  padding: 5px 10px;
+  border-radius: 99px;
+  font-size: .85rem;
+  font-weight: 680;
+}
+.live-state[data-state=moving], .live-state[data-state=delivered] { color: #1c5a45; background: #def0e5; }
+.live-state[data-state=failed] { color: var(--red); background: #f7e8e8; }
+.live-chain {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  list-style: none;
+  margin: 26px 0 22px;
+  padding: 0;
+}
+.live-chain li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  min-width: 0;
+  color: var(--dim);
+  text-align: center;
+  font-size: .875rem;
+  font-weight: 620;
+}
+.live-chain li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 0;
+  inset-inline-start: 50%;
+  top: 11px;
+  border-top: 2px dashed #b4c8bb;
+}
+.live-chain li i {
+  position: relative;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  background: var(--panel);
+  border: 2px solid #879e90;
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .live-chain li i { transition: background-color 130ms, border-color 130ms, box-shadow 130ms; }
+}
+.live-chain li:first-child i { border-radius: 5px; }
+.live-chain li:last-child i { border-radius: 4px; transform: rotate(45deg) scale(.82); }
+.live-chain li[data-state=passed]::after { border-top: 2px solid #29755c; }
+.live-chain li[data-state=passed] i, .live-chain li[data-state=received] i { background: #29755c; border-color: #29755c; }
+.live-chain li[data-state=current] i { background: #aaead1; border-color: #29684f; box-shadow: 0 0 0 4px #e4f1e9; }
+.live-table { border-collapse: collapse; width: 100%; margin-bottom: 16px; font-size: .875rem; }
+.live-table thead { color: var(--dim); background: #eef3ee; }
+.live-table th, .live-table td { text-align: start; padding: 8px 10px; border-block-end: 1px solid var(--rule); }
+.live-table tbody td:nth-child(n+3) { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.live-table td[colspan] { color: var(--dim); }
+
+@media (min-width: 876px) and (max-height: 940px) {
+  .topbar-inner { min-height: 52px; }
+  .workspace { padding-block: 12px 24px; gap: 10px; }
+  h1 { font-size: 2.13rem; }
+  .page-heading p { margin-top: 4px; }
+  .scenario-card { padding-block: 10px 12px; }
+  .scenario-heading { margin-bottom: 5px; }
+  .scenario-options { margin-top: 6px; }
+  .console { padding: 12px; }
+  .console-heading, .stat-strip { margin-bottom: 6px; }
+  .stat-strip > div { padding-block: 5px; }
+  .field-map { max-height: clamp(282px, calc(100vh - 485px), 480px); }
+  .phone-map { height: clamp(112px, 16vh, 147px); }
+}
+
+@media (max-width: 1090px) {
+  .topbar-inner, .workspace { width: calc(100% - 34px); }
+  .exercise-stage { gap: 10px; grid-template-columns: minmax(177px, 1fr) minmax(360px, 2.85fr) minmax(177px, 1fr); }
+  .role-heading { min-height: 30px; gap: 3px 6px; }
+  .configuration td, .configuration th { padding-inline-end: 10px; }
+  .scenario-card { padding-inline: 13px; }
+}
+
+@media (min-width: 876px) and (max-width: 1100px) {
+  .priority-input { min-height: 38px; gap: 4px; padding-inline: 5px 4px; }
+  .priority-input input[type=number] { width: 2.6rem; }
+  .priority-input > span { font-size: .78rem; }
+  .configuration td, .configuration th { padding-inline-end: 6px; }
+  .configuration select { font-size: .8rem; padding-inline-start: 6px; }
+  .configuration .button.primary { min-width: 0; padding-inline: 8px; }
+}
+
+@media (max-width: 875px) {
+  .exercise-stage { grid-template-areas: "console console" "request rescuer"; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .role-pane { max-width: 300px; width: 100%; justify-self: center; }
+  .configuration, .configuration tbody { display: block; }
+  .configuration thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .configuration tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 8px; }
+  .configuration td { display: grid; align-content: end; gap: 4px; padding: 0; }
+  .configuration td::before { content: attr(data-label); color: var(--dim); font-weight: 650; font-size: .875rem; }
+  .configuration .people-cell { grid-column: 1 / -1; }
+  .configuration .run-cell { width: auto; grid-column: 1 / -1; justify-items: start; text-align: start; }
+  .configuration .run-cell::before { content: none; }
+}
+
+@media (max-width: 510px) {
+  .topbar-inner, .workspace { width: calc(100% - 22px); }
+  .topbar-inner { flex-wrap: wrap; gap: 7px 13px; }
+  .source-picker { flex: 1 1 100%; margin-inline-start: 0; justify-content: space-between; }
+  .source-picker select { flex: 1; max-width: 215px; }
+  .topnav a[hidden] + .current-page { display: none; }
+  .workspace { gap: 12px; padding-top: 15px; }
+  h1 { font-size: 2rem; }
+  .page-heading p { font-size: .95rem; }
+  .configuration tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .exercise-stage { grid-template-areas: "console" "request" "rescuer"; grid-template-columns: minmax(0, 1fr); }
+  .console { padding: 10px; }
+  .stat-strip > div { padding-inline: 5px; }
+  .stat-strip strong { font-size: 1rem; white-space: nowrap; }
+  .stat-strip span { font-size: .74rem; }
+  .field-map { min-height: 215px; }
+  .map-inspection { grid-template-columns: minmax(0, 1fr); }
+  .analysis-card, .live-monitor { padding: 15px 12px; }
+  .comparison-row { grid-template-columns: 6.6rem minmax(0, 1fr) 4.75rem; gap: 8px; font-size: .83rem; }
+  .live-content { gap: 16px; }
+  .live-chain li, .live-table { font-size: .78rem; }
+  .live-table th, .live-table td { padding-inline: 5px; }
+}
+
+@media (max-width: 680px) {
+  .operations-grid, .packet-layout { grid-template-columns: minmax(0, 1fr); }
+  .comparison-metrics { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .critical-score { border-inline-start: 0; border-block-start: 1px solid var(--rule); padding: 12px 0 0; }
+}
+
+@media (max-width: 510px) {
+  .hop-table { min-width: 0; table-layout: fixed; font-size: .74rem; }
+  .hop-table th, .hop-table td { padding: 7px 4px; white-space: normal; overflow-wrap: anywhere; }
+  .hop-wide-label { display: none; }
+  .hop-short-label { display: inline; }
+  .hop-table thead th:nth-child(1) { width: 11%; }
+  .hop-table thead th:nth-child(2) { width: 22%; }
+  .hop-table thead th:nth-child(3) { width: 16%; }
+  .hop-table thead th:nth-child(4) { width: 16%; }
+  .hop-table thead th:nth-child(5) { width: 13%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field-report[data-stage=active] .event-dot, .activity-event[data-animate=true] { animation: none; }
+}
+
+@media (max-width: 365px) {
+  .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat-strip > div:nth-child(3) { border-inline-start: 0; }
+  .stat-strip > div:nth-child(n+3) { border-block-start: 1px solid var(--rule); }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>RelayAid</span></div>
+      <nav class="topnav" aria-label="RelayAid workspace">
+        <a href="../" id="portal-link" hidden>Coordinator portal</a>
+        <span class="current-page" aria-current="page">Simulation</span>
+      </nav>
+      <label class="source-picker" for="data-source"><span>Data source</span><select id="data-source"><option value="exercise">Synthetic exercise</option><option value="live">Live relay network</option></select></label>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <div class="exercise-content" id="exercise-content">
+    <div class="page-heading">
+      <div>
+        <h1>Rescue simulation</h1>
+        <p>Follow SOS messages through the relay network and watch teams reach people in the field.</p>
+      </div>
+      <div class="exercise-actions">
+        <a class="field-button comparison-link" href="#dispatch-comparison">Compare dispatch</a>
+        <div id="exercise-phase" class="phase" data-phase="ready" role="status"><span class="phase-dot"></span><span id="phase-text">Ready to run</span></div>
+      </div>
+    </div>
+
+    <section class="scenario-card" aria-labelledby="scenario-title">
+      <form id="scenario-form">
+        <div class="scenario-heading">
+          <div><h2 id="scenario-title">Scenario setup</h2><p id="scenario-size">120 people · 12 rescue teams</p></div>
+          <button class="field-button" type="button" id="max-density">Max density</button>
+          <p id="scenario-error" class="form-error" role="alert" hidden></p>
+        </div>
+        <table class="configuration">
+          <thead>
+            <tr><th scope="col">People to rescue</th><th scope="col">Terrain</th><th scope="col">Teams</th><th scope="col">Network mode</th><th scope="col">Dispatch strategy</th><th scope="col"><span class="visually-hidden">Action</span></th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="people-cell" data-label="People to rescue">
+                <div class="priority-inputs">
+                  <label class="priority-input red"><span><i class="priority-mark"></i>Red</span><input id="count-red" name="red" type="number" min="0" max="240" step="1" required value="30" aria-label="Red critical priority count"></label>
+                  <label class="priority-input orange"><span><i class="priority-mark"></i>Orange</span><input id="count-orange" name="orange" type="number" min="0" max="240" step="1" required value="40" aria-label="Orange high priority count"></label>
+                  <label class="priority-input green"><span><i class="priority-mark"></i>Green</span><input id="count-green" name="green" type="number" min="0" max="240" step="1" required value="50" aria-label="Green lower priority count"></label>
+                </div>
+              </td>
+              <td data-label="Terrain"><div class="select-wrap"><select id="terrain" name="terrain" aria-label="Terrain">
+                <option value="flood">Floodplain</option><option value="urban">Urban collapse</option><option value="hill">Mountain terrain</option>
+              </select></div></td>
+              <td data-label="Teams"><input id="team-count" name="teams" type="number" min="1" max="18" step="1" required value="12" aria-label="Number of rescue teams"></td>
+              <td data-label="Network mode"><div class="select-wrap"><select id="network" name="network" aria-label="Network mode">
+                <option value="hybrid">Hybrid mesh</option><option value="ble">BLE mesh</option><option value="wifi">Wi-Fi Direct mesh</option><option value="lora">LoRa backhaul</option>
+              </select></div></td>
+              <td data-label="Dispatch strategy"><div class="select-wrap"><select id="strategy" name="strategy" aria-label="Dispatch strategy">
+                <option value="priority">Adaptive AI</option><option value="arrival">Conventional</option>
+              </select></div></td>
+              <td class="run-cell"><button class="button primary" type="submit" id="run-simulation"><span class="play-glyph" aria-hidden="true"></span><span id="run-label">Run simulation</span></button></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="scenario-options">
+          <p class="scenario-note" id="scenario-terrain">Floodwater cuts access to low-lying blocks.</p>
+          <label class="drill-option"><input id="disruption-drill" type="checkbox" checked> Disruption drill</label>
+        </div>
+      </form>
+    </section>
+
+    <div class="exercise-stage">
+      <section class="console" aria-labelledby="console-title">
+        <div class="console-heading">
+          <div><h2 id="console-title">Coordinator dashboard</h2><p id="map-subtitle">River levee breach</p></div>
+          <div class="map-controls"><button type="button" class="button quiet" id="pause-button" disabled>Pause</button><button type="button" class="button quiet" id="reset-button" disabled>Reset</button></div>
+        </div>
+
+        <div class="stat-strip" aria-label="Exercise counts">
+          <div><strong id="stat-waiting">120</strong><span>Awaiting contact</span></div>
+          <div><strong id="stat-teams">0</strong><span>Teams active</span></div>
+          <div><strong id="stat-safe">0 / 120</strong><span>At shelter</span></div>
+          <div><strong id="stat-mesh">—</strong><span>Phones in reach</span></div>
+        </div>
+
+        <div class="field-toolbar">
+          <div class="field-group" role="group" aria-label="Map layers">
+            <button type="button" class="field-button" id="mesh-layer" aria-pressed="true">Relay links</button>
+            <button type="button" class="field-button" id="routes-layer" aria-pressed="true">Team routes</button>
+          </div>
+          <span id="map-network" class="map-network">Hybrid mesh</span>
+          <button class="field-button replay-button" type="button" id="mesh-packet-button">Trace SOS</button>
+          <button class="field-button replay-button" type="button" id="jump-event">Replay disruption</button>
+          <div class="field-group zoom-group" role="group" aria-label="Map zoom">
+            <button type="button" class="field-button zoom-step" id="zoom-out" aria-label="Zoom out" disabled>−</button>
+            <button type="button" class="field-button" id="zoom-fit" aria-label="Fit all incidents on the map">Fit</button>
+            <button type="button" class="field-button zoom-step" id="zoom-in" aria-label="Zoom in">+</button>
+          </div>
+        </div>
+        <div class="field-map" id="field-map">
+          <canvas id="main-map" aria-label="Exercise map with incidents, rescue equipment, the command post, and mesh relay links" role="img"></canvas>
+          <span class="map-label" id="map-terrain">Floodplain</span>
+          <span class="map-compass" aria-label="North">N</span>
+          <div class="packet-hud" id="packet-hud" hidden><strong id="packet-hud-title"></strong><span id="packet-hud-detail"></span></div>
+        </div>
+        <ul class="map-legend" aria-label="Map key">
+          <li class="red"><i class="priority-mark"></i>Critical</li>
+          <li class="orange"><i class="priority-mark"></i>High</li>
+          <li class="green"><i class="priority-mark"></i>Lower priority</li>
+          <li><i class="offline-legend" aria-hidden="true"></i>Out of reach</li>
+          <li><i class="relay-legend" aria-hidden="true"></i>Relay</li>
+          <li><i class="mesh-legend" aria-hidden="true"></i>SOS path</li>
+          <li><i class="shelter-legend" aria-hidden="true"></i>Command / shelter</li>
+        </ul>
+        <ul class="fleet-list" id="fleet-list" aria-label="Rescue equipment"></ul>
+
+        <div class="field-report" id="field-report" data-stage="scheduled">
+          <div class="field-report-copy" role="status">
+            <span class="event-dot" aria-hidden="true"></span>
+            <div><strong id="field-event-title">Disruption scheduled</strong><p id="field-event-note"></p></div>
+          </div>
+        </div>
+        <div class="timeline">
+          <div class="time-label"><label for="timeline">Exercise time</label><span id="time-value">0.0 min</span><label class="speed-label" for="playback-speed">Speed</label><select id="playback-speed" aria-label="Playback speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
+          <input id="timeline" type="range" min="0" max="1000" value="0" step="1" aria-label="Exercise playback position">
+        </div>
+        <div class="map-inspection">
+          <div class="dispatch-row">
+            <span class="dispatch-label" id="case-detail">Selected dispatch</span>
+            <p id="dispatch-line">Choose a person or team to follow.</p>
+          </div>
+          <div class="dispatch-row">
+            <span class="dispatch-label" id="mesh-detail">SOS relay path</span>
+            <p id="mesh-path">—</p>
+            <a class="network-jump" href="#network-traffic">Inspect network messages</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="role-pane requester-pane" aria-labelledby="requester-title">
+        <div class="role-heading"><h2 id="requester-title">Person in need</h2><span>Phone view</span></div>
+        <div class="phone">
+          <div class="phone-status"><span>RelayAid</span><span id="requester-radio" class="phone-radio-label">Mesh</span></div>
+          <div class="phone-body">
+            <label class="phone-label" for="person-select">Person</label>
+            <div class="select-wrap"><select id="person-select" aria-label="Person to follow"></select></div>
+            <div class="phone-hero" id="requester-status" data-priority="red">
+              <span class="phone-kicker" id="requester-priority">Critical priority</span>
+              <h3 id="requester-state">Awaiting dispatch</h3>
+            </div>
+            <div class="requester-clock" id="requester-clock" data-mode="waiting">
+              <div class="clock-caption"><span id="requester-clock-label">Time since SOS</span><span>Sim time</span></div>
+              <time id="requester-clock-value" role="timer" aria-live="off" aria-label="0 seconds" datetime="PT0S">00:00</time>
+            </div>
+            <div class="phone-map"><canvas id="requester-map" aria-label="Requester’s map of their position and assigned rescue team" role="img"></canvas></div>
+            <dl class="phone-positions">
+              <div><dt>Your position</dt><dd id="requester-position">—</dd></div>
+              <div><dt id="requester-other-label">Rescue team</dt><dd id="requester-other">—</dd></div>
+            </dl>
+            <p class="phone-note" id="requester-note">Waiting for the next dispatch.</p>
+            <p class="phone-signal" id="requester-signal">—</p>
+            <div class="phone-message"><strong>Mesh message</strong><p id="requester-packet-text">Waiting for an SOS.</p></div>
+          </div>
+          <div class="phone-home" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <section class="role-pane rescuer-pane" aria-labelledby="rescuer-title">
+        <div class="role-heading"><h2 id="rescuer-title">Rescue team</h2><span>Phone view</span></div>
+        <div class="phone">
+          <div class="phone-status"><span>RelayAid</span><span id="rescuer-asset" class="phone-radio-label">Rescue team</span></div>
+          <div class="phone-body">
+            <label class="phone-label" for="team-select">Team</label>
+            <div class="select-wrap"><select id="team-select" aria-label="Rescue team to follow"></select></div>
+            <div class="phone-hero team-hero" id="rescuer-status" data-priority="none">
+              <span class="phone-kicker" id="rescuer-priority">Rescue assignment</span>
+              <h3 id="rescuer-state">Available</h3>
+            </div>
+            <div class="crew-mission">
+              <span class="mission-label">Next action</span>
+              <strong id="rescuer-action">Stand by for dispatch</strong>
+              <div class="mission-route" id="rescuer-route" hidden>
+                <span id="rescuer-remaining"></span>
+                <progress id="rescuer-progress" aria-label="Distance traveled on this rescue leg" max="1000" value="0"></progress>
+              </div>
+            </div>
+            <div class="phone-map"><canvas id="rescuer-map" aria-label="Rescuer’s map of their position and assigned person" role="img"></canvas></div>
+            <dl class="phone-positions">
+              <div><dt>Unit position</dt><dd id="rescuer-position">—</dd></div>
+              <div><dt id="rescuer-other-label">Assigned person</dt><dd id="rescuer-other">—</dd></div>
+            </dl>
+            <p class="phone-note" id="rescuer-note">Waiting for an assignment.</p>
+            <p class="phone-signal" id="rescuer-signal">—</p>
+            <div class="phone-message"><strong>Dispatch message</strong><p id="rescuer-assignment-note">Waiting for command.</p></div>
+          </div>
+          <div class="phone-home" aria-hidden="true"></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="network-section" id="network-traffic" aria-labelledby="network-traffic-title">
+      <div class="network-heading">
+        <div><h2 id="network-traffic-title">Network messages</h2><p id="mesh-traffic-stats">Simulated mesh traffic</p></div>
+        <button class="field-button" id="packet-longest" type="button">Longest SOS chain</button>
+      </div>
+      <div class="packet-layout">
+        <div class="packet-message">
+          <label for="packet-mode">Message type</label>
+          <div class="select-wrap"><select id="packet-mode"><option value="sos">Emergency SOS</option><option value="ack">Command acknowledgement</option></select></div>
+          <div class="packet-header"><strong id="packet-id">SOS packet</strong><span id="packet-status" data-stage="scheduled">Waiting</span></div>
+          <p id="packet-address" class="packet-address">Phone to command</p>
+          <blockquote id="packet-payload">Select a person to inspect the message.</blockquote>
+          <p id="packet-when" class="packet-address"></p>
+          <div class="packet-controls" role="group" aria-label="Message playback">
+            <button class="field-button replay-button" id="packet-play" type="button">Play hops</button>
+            <button class="field-button" id="packet-step" type="button">Next hop</button>
+            <button class="field-button" id="packet-live" type="button" hidden>Close trace</button>
+          </div>
+        </div>
+        <div class="packet-route">
+          <div class="packet-route-heading"><h3>Hop chain</h3><span id="packet-path-summary"></span></div>
+          <ol class="packet-chain" id="packet-chain" aria-label="Forwarding path"></ol>
+          <div class="hop-table-region" id="packet-hop-region" tabindex="0" role="region" aria-label="Network hop details">
+            <table class="hop-table">
+              <thead><tr><th scope="col">Hop</th><th scope="col">Link</th><th scope="col">Radio</th><th scope="col" aria-label="Distance"><span class="hop-wide-label">Distance</span><span class="hop-short-label" aria-hidden="true">Dist.</span></th><th scope="col">Delay</th><th scope="col">Status</th></tr></thead>
+              <tbody id="packet-rows"></tbody>
+            </table>
+          </div>
+          <p class="packet-tech-note" id="packet-tech-note"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="operations-grid" aria-label="Exercise details">
+      <section class="operations-panel" aria-labelledby="forecast-title">
+        <div class="operations-heading"><div><h2 id="forecast-title">Case forecast</h2><p id="forecast-case">Select a case to inspect its rescue plan.</p></div><span class="forecast-status" id="forecast-status" data-status="waiting">Awaiting dispatch</span></div>
+        <dl class="forecast-timing">
+          <div><dt>SOS intake</dt><dd id="forecast-intake">Pending</dd></div>
+          <div><dt>First contact</dt><dd id="forecast-contact">Pending</dd></div>
+          <div><dt>At shelter</dt><dd id="forecast-shelter">Pending</dd></div>
+        </dl>
+        <p class="forecast-reason" id="forecast-reason"></p>
+        <p class="forecast-adjustment" id="forecast-adjustment" hidden></p>
+        <div class="relay-advisor">
+          <div><h3>AI relay advisor</h3><p id="relay-advice" role="status">Compare candidate sites for one additional relay on the starting map.</p></div>
+          <button id="relay-advisor-button" class="field-button" type="button">Find relay site</button>
+        </div>
+      </section>
+      <section class="operations-panel activity-panel" aria-labelledby="activity-title">
+        <div class="operations-heading">
+          <div><h2 id="activity-title">Activity log</h2><p>Select an update to jump to that moment.</p></div>
+          <div class="select-wrap"><select id="activity-filter" aria-label="Activity filter"><option value="operations">Route changes</option><option value="all">All updates</option><option value="case">Selected case</option></select></div>
+        </div>
+        <ul class="activity-list" id="activity-list" aria-label="Exercise events"></ul>
+      </section>
+    </section>
+
+    <section class="analysis-card" id="dispatch-comparison" aria-labelledby="analysis-title">
+      <div class="analysis-title">
+        <div><h2 id="analysis-title">Dispatch comparison</h2><p>Same people, teams, and terrain in both runs.</p></div>
+        <p class="analysis-result"><strong id="outcome-delta"></strong></p>
+      </div>
+      <div class="comparison-metrics">
+        <div class="comparison">
+          <h3 id="contact-metric">Time to first contact</h3>
+          <p>Urgency-weighted average in simulated minutes.</p>
+          <div class="comparison-row">
+            <span class="strategy-label" id="ai-label"><i class="strategy-icon ai" aria-hidden="true"></i>Adaptive AI</span>
+            <meter id="ai-meter" min="0" max="1" value="0" aria-labelledby="ai-label contact-metric" aria-describedby="ai-time"></meter>
+            <strong id="ai-time">Pending</strong>
+          </div>
+          <div class="comparison-row">
+            <span class="strategy-label" id="arrival-label"><i class="strategy-icon conventional" aria-hidden="true"></i>Conventional</span>
+            <meter id="arrival-meter" min="0" max="1" value="0" aria-labelledby="arrival-label contact-metric" aria-describedby="arrival-time"></meter>
+            <strong id="arrival-time">Pending</strong>
+          </div>
+        </div>
+        <div class="critical-score" id="critical-score">
+          <h3>Critical cases reached on time</h3>
+          <p id="critical-target"></p>
+          <dl>
+            <div><dt class="strategy-label"><i class="strategy-icon ai" aria-hidden="true"></i>Adaptive AI</dt><dd id="ai-on-target">Pending</dd></div>
+            <div><dt class="strategy-label"><i class="strategy-icon conventional" aria-hidden="true"></i>Conventional</dt><dd id="arrival-on-target">Pending</dd></div>
+          </dl>
+        </div>
+      </div>
+      <details class="method">
+        <summary>How the strategies work</summary>
+        <p id="outcome-detail"></p>
+        <p id="outcome-adjustments"></p>
+        <p>Conventional dispatch assigns eligible teams in SOS arrival order.</p>
+        <p id="network-explainer">Each link uses distance and terrain to estimate signal loss and delivery time.</p>
+        <p>Dispatch starts after a relay message or a simulated sweep report. Adaptive dispatch ranks received cases by urgency, checks equipment fit, and gives additional weight to cases past their response target. When a route is blocked, it looks for a passable detour and compares that time with waiting for clearance. Both plans face the same disruption and evacuate one case per trip.</p>
+        <p>The weighted contact score counts red, orange, and green cases at 8×, 3×, and 1×. The demonstration uses contact targets of 40, 85, and 150 simulated minutes from the SOS. The relay advisor previews starting coverage with one suggested relay.</p>
+      </details>
+    </section>
+    </div>
+
+    <section class="live-content" id="live-content" aria-labelledby="live-title" hidden>
+      <div class="live-heading">
+        <div><h1 id="live-title">Live relay network</h1><p>Run a local browser test and watch each packet handoff as it happens.</p></div>
+        <button id="live-send" class="button primary" type="button">Send test packet</button>
+      </div>
+      <div class="live-monitor">
+        <div class="live-monitor-heading">
+          <div><h2>Packet trace</h2><p id="live-summary">A 64-byte test packet travels through three relays to the gateway.</p></div>
+          <span class="live-state" id="live-state" data-state="idle" role="status">Ready</span>
+        </div>
+        <ol class="live-chain" id="live-chain" aria-label="Browser relay path">
+          <li data-state="idle"><i aria-hidden="true"></i><span>Sender</span></li>
+          <li data-state="idle"><i aria-hidden="true"></i><span>Relay 1</span></li>
+          <li data-state="idle"><i aria-hidden="true"></i><span>Relay 2</span></li>
+          <li data-state="idle"><i aria-hidden="true"></i><span>Relay 3</span></li>
+          <li data-state="idle"><i aria-hidden="true"></i><span>Gateway</span></li>
+        </ol>
+        <table class="live-table">
+          <thead><tr><th scope="col">Hop</th><th scope="col">Handoff</th><th scope="col">Measured delay</th><th scope="col">Elapsed</th></tr></thead>
+          <tbody id="live-rows"><tr><td colspan="4">Send a test packet to see the observed hops.</td></tr></tbody>
+        </table>
+        <details class="method">
+          <summary>How timing is measured</summary>
+          <p>Delay is the measured time between sending the packet on a message port and receiving it at the next worker. Relays wait briefly before forwarding so each hop is visible. Elapsed time includes those waits.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <script id="live-worker-source" type="text/plain">
+"use strict";
+
+self.onmessage = ({ data }) => {
+  const { hop, input, output, forwardInterval } = data;
+  const clock = () => performance.timeOrigin + performance.now();
+
+  input.onmessage = ({ data: packet }) => {
+    const { id, bytes, sentAt } = packet;
+    const receivedAt = clock();
+    self.postMessage({ type: "hop", id, hop, receivedAt, sentAt, bytes: bytes.byteLength });
+    if (output) {
+      setTimeout(() => {
+        output.postMessage({ id, bytes, sentAt: clock() }, [bytes]);
+      }, forwardInterval);
+    }
+  };
+  self.postMessage({ type: "ready", hop });
+};
+  </script>
+  <script>
+((root) => {
+  "use strict";
+
+  const columns = 66;
+  const rows = 40;
+  const cellMeters = 125;
+  const baseCosts = { road: .72, trail: .84, open: 1, woodland: 1.5, slope: 1.74, bridge: .82, staging: .75, dock: .96 };
+  const assets = {
+    ground: { label: "Ground team", plural: "ground teams", short: "Ground", color: "#225647", pace: .54, setup: .15, pickup: 1.8, costs: baseCosts },
+    boat: {
+      label: "Rescue boat", plural: "rescue boats", short: "Boat", color: "#125d7f", pace: .42, setup: .45, pickup: 2.2,
+      costs: { water: .72, flooded: 1.25, dock: .88, staging: .82, bridge: .8 }
+    },
+    helicopter: { label: "Rescue helicopter", plural: "helicopters", short: "Heli", color: "#4e4d91", pace: .105, setup: 1.4, pickup: 3.8 },
+    crane: {
+      label: "Mobile crane crew", plural: "crane crews", short: "Crane", color: "#8a4d18", pace: .78, setup: .75, pickup: 5.4,
+      costs: { road: .85, open: 1.6, rubble: 2.05, staging: .8, bridge: .9 }
+    },
+    technical: {
+      label: "Technical rescue rig", plural: "technical rigs", short: "Rig", color: "#3a5278", pace: .6, setup: .4, pickup: 3.45,
+      costs: { ...baseCosts, rubble: 1.46 }
+    }
+  };
+
+  const sector = {
+    flood: {
+      label: "Floodplain", incident: "River levee breach",
+      description: "Floodwater cuts access to low-lying blocks. Boats reach stranded people from the command jetty.",
+      fleet: ["boat", "ground", "boat", "ground", "boat"],
+      relays: [[6, 8], [18, 15], [22, 6], [37, 7], [51, 8], [60, 15], [49, 21], [38, 31], [19, 25], [52, 34], [61, 33]],
+      clusters: [[30, 10], [41, 14], [16, 19], [44, 26], [54, 28], [36, 33], [9, 8], [58, 10]],
+      places: [
+        [7, 11, "Levee farms"], [49, 12, "East levee"], [47, 28, "Overflow basin"],
+        [18, 6, "North approach"], [10, 25, "West bank"], [54, 35, "South flats"]
+      ]
+    },
+    urban: {
+      label: "Urban collapse", incident: "Building collapse",
+      description: "Crane crews lift heavy debris. Technical rescue rigs bring shoring and cutting tools to damaged blocks.",
+      fleet: ["technical", "crane", "ground", "technical", "crane", "ground"],
+      relays: [[13, 19], [18, 19], [23, 18], [12, 5], [21, 13], [31, 6], [41, 12], [54, 7], [60, 16], [52, 23], [42, 32], [22, 28], [34, 24], [57, 33]],
+      clusters: [[42, 16], [42, 24], [50, 20], [33, 24], [21, 12], [29, 30], [56, 11], [58, 31]],
+      places: [
+        [18, 9, "West market"], [38, 16, "Collapsed blocks"], [50, 8, "North exchange"],
+        [55, 28, "South depot"], [23, 32, "Service avenue"], [54, 22, "Industrial yards"]
+      ]
+    },
+    hill: {
+      label: "Mountain terrain", incident: "Ridge rockslide",
+      description: "Helicopters hoist stranded people from steep slopes. Ground teams use passable trails and the valley road.",
+      fleet: ["helicopter", "ground", "ground", "helicopter", "ground"],
+      relays: [[12, 7], [21, 14], [32, 6], [41, 12], [51, 8], [59, 12], [54, 24], [42, 31], [28, 29], [16, 29], [60, 32]],
+      clusters: [[28, 11], [38, 16], [52, 11], [44, 27], [59, 24], [36, 31], [19, 21], [58, 34]],
+      places: [
+        [28, 7, "North ridge"], [44, 12, "High saddle"], [36, 22, "Valley trail"],
+        [52, 28, "Rockslide bowl"], [17, 33, "South trailhead"], [56, 8, "Eagle spur"]
+      ]
+    }
+  };
+
+  function riverAxis(y) {
+    return 31.5 + 3.2 * Math.sin((y - 3) * .18) + 1.4 * Math.cos(y * .33);
+  }
+
+  function floodCell(x, y) {
+    const dx = x - riverAxis(y);
+    const river = Math.abs(dx) < 2.5 + .45 * Math.sin(y * .23);
+    const overflow = (dx > 0 && dx < 7.4 + 2.8 * Math.sin(y * .19)) ||
+      (dx < 0 && dx > -6.9 + 1.5 * Math.cos(y * .29)) ||
+      ((x - 43) / 12) ** 2 + ((y - 27) / 8.3) ** 2 < 1;
+    const channel = river || overflow;
+    const approach = y === 9 || y === 20 || y === 32;
+    const elevation = Math.max(0, 2 + .032 * Math.abs(dx) + .23 * Math.sin(y * .32) - Number(channel) * .95);
+    if (approach) return { type: channel ? "bridge" : "road", elevation, channel };
+    if (river) return { type: "water", elevation, channel };
+    if (overflow) return { type: "flooded", elevation, channel };
+    const road = x % 10 === 3 || y % 8 === 5;
+    const woodland = Math.sin(x * .22 + y * .12) + Math.cos(y * .38 - x * .12) > 1;
+    return { type: road ? "road" : (woodland ? "woodland" : "open"), elevation, channel };
+  }
+
+  function cityCell(x, y) {
+    const avenue = x % 9 === 1 || y % 8 === 3 || x === 0 || y === 0;
+    const alley = x % 9 === 6 || y % 8 === 0;
+    const parcel = x % 9 >= 2 && x % 9 <= 5 && y % 8 >= 4 || x % 9 >= 7 && y % 8 <= 2;
+    const collapse = ((x - 43) / 14) ** 2 + ((y - 21) / 10.5) ** 2 < 1 ||
+      ((x - 57) / 6.3) ** 2 + ((y - 33) / 5.2) ** 2 < 1;
+    if (collapse && !avenue && (parcel || (x + 2 * y) % 9 < 2)) return { type: "rubble", elevation: 1.2 };
+    if (avenue || alley) return { type: "road", elevation: .5 };
+    if (parcel) return { type: "building", elevation: .5 };
+    return { type: (Math.floor(x / 9) + Math.floor(y / 8)) % 7 === 0 ? "woodland" : "open", elevation: .5 };
+  }
+
+  const peaks = [[26, 9, 13, 6.5, 9.8], [45, 10, 11, 7.5, 11.7], [52, 26, 11, 6.8, 10.6], [33, 32, 11, 7.2, 8.4], [62, 13, 9, 6.4, 8]];
+
+  function hillCell(x, y) {
+    const elevation = peaks.reduce((height, [cx, cy, rx, ry, size]) =>
+      height + size * Math.exp(-(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2)), .7);
+    const valley = 21 + 2.3 * Math.sin(x * .17);
+    if (Math.abs(y - valley) < .75 || x < 11 && y === 21) return { type: "road", elevation };
+    const crossTrail = 36 + 5.4 * Math.sin(y * .16) - .13 * y;
+    if (elevation < 9.6 && (Math.abs(x - crossTrail) < .7 || Math.abs(y - (31 - .32 * x)) < .65)) {
+      return { type: "trail", elevation };
+    }
+    if (elevation > 8.8) return { type: "rock", elevation };
+    if (elevation > 4.3) return { type: "slope", elevation };
+    return { type: Math.sin(x * .38) + Math.sin(y * .31) > .42 ? "woodland" : "open", elevation };
+  }
+
+  function costAt(cell, asset) {
+    if (asset === "boat" && cell.type === "bridge" && !cell.channel) return Infinity;
+    return assets[asset].costs?.[cell.type] ?? Infinity;
+  }
+
+  function createBoard(terrain) {
+    const at = { flood: floodCell, urban: cityCell, hill: hillCell }[terrain];
+    const stagingY = terrain === "flood" ? 32 : 21;
+    const stagingX = terrain === "flood" ? Math.floor(riverAxis(stagingY) - 5) : 10;
+    const cells = Array.from({ length: columns * rows }, (_, index) => {
+      const x = index % columns;
+      const y = Math.floor(index / columns);
+      const cell = { ...at(x, y), x, y, index };
+      if (x === stagingX && y === stagingY) cell.type = "staging";
+      if (terrain === "flood" && x === stagingX + 1 && Math.abs(y - stagingY) <= 2) cell.type = "dock";
+      return cell;
+    });
+    const shelter = cells[stagingY * columns + stagingX];
+    const relayPoints = sector[terrain].relays.map(([x, y]) => {
+      const nearby = cells[y * columns + x];
+      if (nearby.type !== "water" && nearby.type !== "building") return nearby;
+      return cells.filter((cell) => cell.type !== "water" && cell.type !== "building")
+        .reduce((best, cell) => Math.hypot(cell.x - x, cell.y - y) < Math.hypot(best.x - x, best.y - y) ? cell : best, shelter);
+    });
+    return { columns, rows, terrain, cells, shelter, relayPoints, places: sector[terrain].places };
+  }
+
+  const cases = {
+    ground: { label: "Ground evacuation", needs: null, pickup: 0 },
+    flood: { label: "Stranded in floodwater", needs: "boat", pickup: 1.2 },
+    slope: { label: "Steep-slope hoist", needs: "helicopter", pickup: 1.35 },
+    heavy: { label: "Heavy debris entrapment", needs: "crane", pickup: 1.45 },
+    collapse: { label: "Shoring and extraction", needs: "technical", pickup: 1.1 }
+  };
+
+  function caseAt(terrain, cell) {
+    if (terrain === "flood" && (cell.type === "flooded" || cell.type === "water")) return "flood";
+    if (terrain === "hill" && (cell.type === "rock" || cell.elevation > 6.7 && cell.type === "slope")) return "slope";
+    if (terrain === "urban" && cell.type === "rubble") return (cell.x + 2 * cell.y) % 3 === 0 ? "heavy" : "collapse";
+    return "ground";
+  }
+
+  const world = { assets, terrains: sector, cases, cellMeters, createBoard, costAt, caseAt, riverAxis };
+  if (typeof module !== "undefined" && module.exports) module.exports = world;
+  else root.RelayAidTerrain = world;
+})(globalThis);
+
+((root) => {
+  "use strict";
+
+  const { cellMeters } = typeof module !== "undefined" && module.exports
+    ? require("./terrain.js") : root.RelayAidTerrain;
+  const radios = {
+    ble: { label: "BLE", range: 6.6, obstruction: 1.5, delay: .19, color: "#146b66" },
+    wifi: { label: "Wi-Fi", range: 11.2, obstruction: 1.12, delay: .32, color: "#514d92" },
+    lora: { label: "LoRa", range: 24, obstruction: .44, delay: .51, color: "#8b571a" }
+  };
+  const modes = {
+    ble: { label: "BLE mesh", description: "Short-range links hop between phones, teams, and fixed relays." },
+    wifi: { label: "Wi-Fi Direct mesh", description: "Phones use longer peer-to-peer links, with losses through buildings and ridges." },
+    lora: { label: "LoRa backhaul", description: "Phones use BLE locally. Only fixed relays and command use LoRa." },
+    hybrid: { label: "Hybrid mesh", description: "The mesh compares BLE, Wi-Fi Direct, and LoRa links to find the earliest delivery path." }
+  };
+
+  function obstruction(board, start, end, distance) {
+    const samples = Math.min(11, Math.floor(distance));
+    if (samples < 2) return 0;
+    const floor = (node) => board.cells[Math.round(node.point.y) * board.columns + Math.round(node.point.x)].elevation;
+    const antenna = (node) => node.kind === "relay" || node.kind === "command" ? 2.6 : 1;
+    const from = floor(start) + antenna(start);
+    const to = floor(end) + antenna(end);
+    let walls = 0;
+    let rise = 0;
+    for (let i = 1; i < samples; i += 1) {
+      const fraction = i / samples;
+      const x = Math.round(start.point.x + (end.point.x - start.point.x) * fraction);
+      const y = Math.round(start.point.y + (end.point.y - start.point.y) * fraction);
+      const cell = board.cells[y * board.columns + x];
+      walls += cell.type === "building" ? 1 : (cell.type === "rubble" || cell.type === "woodland" ? .24 : 0);
+      rise = Math.max(rise, cell.elevation - (from + (to - from) * fraction));
+    }
+    return walls / (samples - 1) + rise * .095;
+  }
+
+  function supported(mode, fixedEndpoints) {
+    if (mode === "hybrid") return fixedEndpoints ? ["ble", "wifi", "lora"] : ["ble", "wifi"];
+    if (mode === "lora") return fixedEndpoints ? ["lora"] : ["ble"];
+    return [mode];
+  }
+
+  function relayLink(board, a, b, mode) {
+    const fixed = (node) => node.kind === "command" || node.kind === "relay";
+    const options = supported(mode, fixed(a) && fixed(b));
+    const distance = Math.hypot(a.point.x - b.point.x, a.point.y - b.point.y);
+    if (distance > radios[options[options.length - 1]].range) return null;
+    const barriers = obstruction(board, a, b, distance);
+    let best = null;
+    for (const radio of options) {
+      const profile = radios[radio];
+      const ratio = distance * (1 + barriers * profile.obstruction) / profile.range;
+      if (ratio > 1) continue;
+      const delay = profile.delay * (1 + .95 * ratio ** 2);
+      if (!best || delay < best.delay) best = { a: a.id, b: b.id, radio, delay, distance: distance * cellMeters };
+    }
+    return best;
+  }
+
+  function buildMesh(board, people, teams, mode) {
+    const activePeople = people.filter((person) => person.status !== "safe");
+    const nodes = [
+      { id: "command", kind: "command", label: "Command", point: board.shelter },
+      ...board.relayPoints.map((point, i) => ({ id: `r${i + 1}`, kind: "relay", label: `R${i + 1}`, point })),
+      ...teams.map((team) => ({ id: `t${team.id}`, kind: "team", label: `T${team.id}`, point: team.position ?? team.start })),
+      ...activePeople.map((person) =>
+        ({ id: `p${person.id}`, kind: "person", label: `P${person.id}`, point: person.position ?? person.location }))
+    ];
+    const graph = nodes.map(() => []);
+    let edgeCount = 0;
+    for (let i = 0; i < nodes.length; i += 1) {
+      for (let j = i + 1; j < nodes.length; j += 1) {
+        const link = relayLink(board, nodes[i], nodes[j], mode);
+        if (!link) continue;
+        graph[i].push({ index: j, link });
+        graph[j].push({ index: i, link });
+        edgeCount += 1;
+      }
+    }
+
+    const routes = new Map();
+    const delays = new Float64Array(nodes.length).fill(Infinity);
+    const visited = new Uint8Array(nodes.length);
+    const parent = new Int16Array(nodes.length).fill(-1);
+    const edgeToParent = Array(nodes.length);
+    const hops = new Uint16Array(nodes.length);
+    delays[0] = 0;
+    for (let pass = 0; pass < nodes.length; pass += 1) {
+      let current = -1;
+      let earliest = Infinity;
+      for (let i = 0; i < nodes.length; i += 1) {
+        if (!visited[i] && delays[i] < earliest) {
+          earliest = delays[i];
+          current = i;
+        }
+      }
+      if (current < 0) break;
+      visited[current] = 1;
+      const node = nodes[current];
+      routes.set(node.id, {
+        next: nodes[parent[current]]?.id,
+        link: edgeToParent[current],
+        delay: earliest,
+        hops: hops[current]
+      });
+      for (const { index, link } of graph[current]) {
+        const candidate = earliest + link.delay;
+        if (candidate >= delays[index]) continue;
+        delays[index] = candidate;
+        parent[index] = current;
+        edgeToParent[index] = link;
+        hops[index] = hops[current] + 1;
+      }
+    }
+
+    const tree = [...routes.values()].map((route) => route.link).filter(Boolean);
+    const treeSet = new Set(tree);
+    const shortLinks = new Set();
+    for (let i = 1; i < nodes.length; i += 1) {
+      let closest;
+      for (const { link } of graph[i]) {
+        if (!treeSet.has(link) && (!closest || link.distance < closest.distance)) closest = link;
+      }
+      if (closest) shortLinks.add(closest);
+    }
+    const online = nodes.filter((node) => node.kind === "person" && routes.has(node.id));
+    return {
+      nodes, byId: new Map(nodes.map((node) => [node.id, node])), routes, tree, shortLinks: [...shortLinks], edgeCount,
+      people: activePeople.length, connected: online.length,
+      maxHops: online.reduce((max, node) => Math.max(max, routes.get(node.id).hops), 0)
+    };
+  }
+
+  function trace(mesh, id) {
+    const route = mesh.routes.get(id);
+    if (!route) return null;
+    const nodes = [mesh.byId.get(id)];
+    const links = [];
+    for (let hop = route; hop?.next; hop = mesh.routes.get(hop.next)) {
+      nodes.push(mesh.byId.get(hop.next));
+      links.push(hop.link);
+    }
+    return { nodes, links, hops: route.hops, delay: route.delay, distance: links.reduce((sum, link) => sum + link.distance, 0) };
+  }
+
+  const mesh = { modes, radios, buildMesh, trace, relayLink };
+  if (typeof module !== "undefined" && module.exports) module.exports = mesh;
+  else root.RelayAidMesh = mesh;
+})(globalThis);
+
+((root) => {
+  "use strict";
+
+  const commonJS = typeof module !== "undefined" && module.exports;
+  const { assets, cellMeters, riverAxis } = commonJS ? require("./terrain.js") : root.RelayAidTerrain;
+  const radio = commonJS ? require("./mesh.js") : root.RelayAidMesh;
+  const responseTargets = { red: 40, orange: 85, green: 150 };
+  const drills = {
+    flood: {
+      title: "Lower bridge approach closed", clearTitle: "Bridge approach reopened",
+      report: "Floodwater has cut the west approach to the lower bridge. Boats can still use the channel.",
+      assets: ["ground"], at: 7, until: 42,
+      cells: () => {
+        const y = 32;
+        const x = Math.floor(riverAxis(y)) - 10;
+        return [[x, y], [x + 1, y]];
+      }
+    },
+    urban: {
+      title: "Service avenue blocked", clearTitle: "Service avenue cleared",
+      report: "An aftershock has dropped debris onto the main approach. Crews must wait or take another street.",
+      assets: ["ground", "crane", "technical"], at: 8, until: 43,
+      cells: () => [[25, 19], [26, 19], [27, 19], [28, 19], [29, 19], [30, 19], [31, 19], [32, 19]]
+    },
+    hill: {
+      title: "Wind hold for helicopters", clearTitle: "Helicopters cleared to depart",
+      report: "Gusts suspend new helicopter legs. Ground teams and aircraft already in flight can continue.",
+      assets: ["helicopter"], at: 8, until: 24,
+      cells: () => []
+    }
+  };
+
+  function createDisruption(board) {
+    const definition = drills[board.terrain];
+    const blocked = definition.cells().map(([x, y]) => board.cells[y * board.columns + x]);
+    const mark = blocked.length ? blocked[Math.floor(blocked.length / 2)] : board.shelter;
+    return { ...definition, blocked, closed: new Set(blocked.map((cell) => cell.index)), mark };
+  }
+
+  function stageAt(disruption, minute) {
+    if (!disruption || minute < disruption.at) return "scheduled";
+    return minute < disruption.until ? "active" : "clear";
+  }
+
+  function jobEvents(disruption, job, person) {
+    const unit = `${assets[job.asset].short} ${job.teamId}`;
+    const incident = `P${job.personId}`;
+    const point = person.location;
+    const detail = { personId: job.personId, teamId: job.teamId };
+    const events = [
+      { ...detail, at: person.receivedAt, kind: "intake", title: person.source === "sweep" ? `${incident} located by sweep` : `${incident} SOS reached command`, point },
+      { ...detail, at: job.startAt, kind: "dispatch", title: `${unit} assigned to ${incident}`, point: job.toPerson.points[0] },
+      { ...detail, at: job.contactAt, kind: "contact", title: `${unit} reached ${incident}`, point },
+      { ...detail, at: job.safeAt, kind: "shelter", title: `${incident} reached the shelter`, point: job.toShelter.points.at(-1) }
+    ];
+    for (const [leg, route] of [["toward", job.toPerson], ["with", job.toShelter]]) {
+      const change = route.adjustment;
+      if (!change) continue;
+      events.push({
+        ...detail, at: change.at, kind: change.kind, point: change.point,
+        title: change.kind === "reroute" ? `${unit} rerouted ${leg} ${incident}` : `${unit} held for clearance ${leg} ${incident}`,
+        note: change.kind === "reroute" ? `Avoided ${change.saved.toFixed(1)} min of waiting` : disruption.title
+      });
+    }
+    return events;
+  }
+
+  function buildEvents(scenario, plan) {
+    const { disruption, people } = scenario;
+    const events = plan.jobs.flatMap((job) => jobEvents(disruption, job, people[job.personId - 1]));
+    if (disruption && disruption.at <= plan.finishAt) {
+      events.push({
+        at: disruption.at, kind: "hazard", title: disruption.title, note: disruption.report, point: disruption.mark
+      });
+      if (disruption.until <= plan.finishAt) {
+        events.push({ at: disruption.until, kind: "clear", title: disruption.clearTitle, point: disruption.mark });
+      }
+    }
+    return events.sort((a, b) => a.at - b.at).map((event, index) => ({ ...event, id: index }));
+  }
+
+  function summarize(plan) {
+    let reroutes = 0;
+    let holds = 0;
+    let saved = 0;
+    for (const job of plan.jobs) {
+      for (const route of [job.toPerson, job.toShelter]) {
+        if (route.adjustment?.kind === "reroute") {
+          reroutes += 1;
+          saved += route.adjustment.saved;
+        }
+        if (route.adjustment?.kind === "hold") holds += 1;
+      }
+    }
+    return { reroutes, holds, saved };
+  }
+
+  function typicalDelay(graph) {
+    let total = 0;
+    for (const node of graph.nodes) {
+      if (node.kind === "person") total += graph.routes.get(node.id)?.delay ?? 0;
+    }
+    return graph.connected ? total / graph.connected : 0;
+  }
+
+  function quickRelayScore(scenario, site) {
+    const { initialMesh, board, config } = scenario;
+    const relay = { id: "candidate", kind: "relay", point: site };
+    let uplink = Infinity;
+    const nearby = [];
+    for (const node of initialMesh.nodes) {
+      const edge = radio.relayLink(board, relay, node, config.network);
+      if (!edge) continue;
+      const known = initialMesh.routes.get(node.id)?.delay ?? Infinity;
+      uplink = Math.min(uplink, known + edge.delay);
+      if (node.kind === "person") nearby.push({ delay: edge.delay, known });
+    }
+    if (!Number.isFinite(uplink)) return 0;
+    return nearby.reduce((value, entry) => value + (Number.isFinite(entry.known)
+      ? Math.max(0, entry.known - uplink - entry.delay) : 50), 0);
+  }
+
+  function recommendRelay(scenario) {
+    const { board, initialMesh, people, teams, config } = scenario;
+    const usable = new Set(["road", "trail", "open", "bridge", "staging", "slope"]);
+    const occupied = new Set([board.shelter.index, ...board.relayPoints.map((point) => point.index)]);
+    const candidates = board.cells
+      .filter((site) => site.x % 5 === 2 && site.y % 5 === 2 && usable.has(site.type) && !occupied.has(site.index))
+      .map((site) => ({ site, score: quickRelayScore(scenario, site) }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 8);
+    const before = { connected: initialMesh.connected, delay: typicalDelay(initialMesh) };
+    let best = { ...before, site: null };
+    for (const { site } of candidates) {
+      const graph = radio.buildMesh({ ...board, relayPoints: [...board.relayPoints, site] }, people, teams, config.network);
+      const delay = typicalDelay(graph);
+      if (graph.connected > best.connected || graph.connected === best.connected && delay < best.delay - .002) {
+        best = { site, connected: graph.connected, delay };
+      }
+    }
+    return { ...best, before, tested: candidates.length };
+  }
+
+  function rescueTimer(person, minute) {
+    if (!person) return null;
+    const { status, sentAt, job } = person;
+    const stages = {
+      waiting: { mode: "waiting", duration: minute - sentAt },
+      assigned: { mode: "contact", duration: job.contactAt - minute },
+      contact: { mode: "shelter", duration: job.safeAt - minute },
+      evacuating: { mode: "shelter", duration: job.safeAt - minute },
+      safe: { mode: "complete", duration: job.safeAt - sentAt }
+    };
+    const { mode, duration } = stages[status];
+    const remaining = Math.max(0, duration * 60);
+    const countdown = mode === "contact" || mode === "shelter";
+    return { mode, seconds: countdown ? Math.ceil(remaining) : Math.floor(remaining) };
+  }
+
+  function remainingDistance(route, minute) {
+    if (minute <= 0) return route.distance;
+    if (minute >= route.minutes) return 0;
+    let traveled = 0;
+    for (let i = 1; i < route.points.length; i += 1) {
+      const from = route.points[i - 1];
+      const to = route.points[i];
+      const length = Math.hypot(to.x - from.x, to.y - from.y) * cellMeters;
+      if (minute < to.minute) {
+        traveled += length * (minute - from.minute) / (to.minute - from.minute);
+        break;
+      }
+      traveled += length;
+    }
+    return Math.max(0, route.distance - traveled);
+  }
+
+  const operations = { responseTargets, createDisruption, stageAt, buildEvents, summarize, recommendRelay, rescueTimer, remainingDistance };
+  if (commonJS) module.exports = operations;
+  else root.RelayAidOperations = operations;
+})(globalThis);
+
+/* Dispatch and playback for the synthetic exercise. */
+((root) => {
+  "use strict";
+
+  const commonJS = typeof module !== "undefined" && module.exports;
+  const world = commonJS ? require("./terrain.js") : root.RelayAidTerrain;
+  const mesh = commonJS ? require("./mesh.js") : root.RelayAidMesh;
+  const operations = commonJS ? require("./operations.js") : root.RelayAidOperations;
+  const { assets, terrains, cases, cellMeters, createBoard, costAt, caseAt } = world;
+  const { responseTargets, createDisruption, buildEvents, summarize } = operations;
+  const limits = { people: 240, teams: 18 };
+  const urgency = {
+    red: { label: "Critical", weight: 8, rank: 0 },
+    orange: { label: "High", weight: 3, rank: 1 },
+    green: { label: "Lower", weight: 1, rank: 2 }
+  };
+  const steps = [
+    [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]
+  ];
+  const caseMix = {
+    flood: ["flood", "ground", "flood", "ground", "flood"],
+    urban: ["heavy", "collapse", "ground", "collapse", "heavy", "ground", "ground"],
+    hill: ["slope", "ground", "slope", "ground", "ground"]
+  };
+
+  function normalizeConfig(config) {
+    return { ...config, network: config?.network ?? "hybrid", drill: config?.drill ?? false };
+  }
+
+  function validateConfig(config) {
+    if (!config || !Object.hasOwn(terrains, config.terrain)) throw new Error("Choose an exercise terrain.");
+    if (!Object.hasOwn(mesh.modes, normalizeConfig(config).network)) throw new Error("Choose a network mode.");
+    if (config.drill !== undefined && typeof config.drill !== "boolean") throw new Error("Choose whether to run a disruption drill.");
+    if (!Number.isInteger(config.teams) || config.teams < 1 || config.teams > limits.teams) {
+      throw new Error(`Enter between 1 and ${limits.teams} rescue teams.`);
+    }
+    let total = 0;
+    for (const priority of Object.keys(urgency)) {
+      const count = config.counts?.[priority];
+      if (!Number.isInteger(count) || count < 0 || count > limits.people) {
+        throw new Error(`Use whole numbers from 0 to ${limits.people} for each priority.`);
+      }
+      total += count;
+    }
+    if (total < 1 || total > limits.people) {
+      throw new Error(`Enter between 1 and ${limits.people} people across the three priorities.`);
+    }
+    return total;
+  }
+
+  function randomValue(seed) {
+    const first = Math.imul(seed ^ seed >>> 16, 0x45d9f3b);
+    const second = Math.imul(first ^ first >>> 16, 0x45d9f3b);
+    return ((second ^ second >>> 16) >>> 0) / 4294967296;
+  }
+
+  function shuffled(items, seed) {
+    const result = [...items];
+    for (let i = result.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(randomValue(seed + i) * (i + 1));
+      [result[i], result[j]] = [result[j], result[i]];
+    }
+    return result;
+  }
+
+  class DistanceQueue {
+    entries = [];
+
+    add(index, distance) {
+      const entry = { index, distance };
+      let slot = this.entries.length;
+      this.entries.push(entry);
+      while (slot > 0) {
+        const parent = (slot - 1) >> 1;
+        if (this.entries[parent].distance <= distance) break;
+        this.entries[slot] = this.entries[parent];
+        slot = parent;
+      }
+      this.entries[slot] = entry;
+    }
+
+    take() {
+      const next = this.entries[0];
+      const last = this.entries.pop();
+      if (this.entries.length) {
+        let slot = 0;
+        while (slot * 2 + 1 < this.entries.length) {
+          let child = slot * 2 + 1;
+          if (child + 1 < this.entries.length && this.entries[child + 1].distance < this.entries[child].distance) child += 1;
+          if (this.entries[child].distance >= last.distance) break;
+          this.entries[slot] = this.entries[child];
+          slot = child;
+        }
+        this.entries[slot] = last;
+      }
+      return next;
+    }
+  }
+
+  function shortestPaths(board, start, asset, closed) {
+    const distance = new Float64Array(board.cells.length).fill(Infinity);
+    const previous = new Int32Array(board.cells.length).fill(-1);
+    const costs = board.cells.map((cell) => closed?.has(cell.index) ? Infinity : costAt(cell, asset));
+    const rate = assets[asset].pace;
+    const queue = new DistanceQueue();
+    distance[start] = 0;
+    queue.add(start, 0);
+    while (queue.entries.length) {
+      const next = queue.take();
+      if (next.distance !== distance[next.index]) continue;
+      const cell = board.cells[next.index];
+      for (const [dx, dy] of steps) {
+        const x = cell.x + dx;
+        const y = cell.y + dy;
+        if (x < 0 || x >= board.columns || y < 0 || y >= board.rows) continue;
+        const index = y * board.columns + x;
+        if (!Number.isFinite(costs[index])) continue;
+        if (dx && dy && (!Number.isFinite(costs[cell.y * board.columns + x]) ||
+            !Number.isFinite(costs[y * board.columns + cell.x]))) continue;
+        const gradient = asset === "boat" ? 0 : Math.abs(board.cells[index].elevation - cell.elevation) * .24;
+        const duration = Math.hypot(dx, dy) * ((costs[next.index] + costs[index]) / 2 + gradient) * rate;
+        const candidate = next.distance + duration;
+        if (candidate >= distance[index]) continue;
+        distance[index] = candidate;
+        previous[index] = next.index;
+        queue.add(index, candidate);
+      }
+    }
+    return { distance, previous };
+  }
+
+  function airDistance(start, end) {
+    return Math.hypot(start.x - end.x, start.y - end.y);
+  }
+
+  function makeRoute(board, paths, origin, destination, asset) {
+    if (asset === "helicopter") {
+      const cells = airDistance(origin, destination);
+      const minutes = cells * assets.helicopter.pace;
+      return { minutes, distance: cells * cellMeters, points: [
+        { x: origin.x, y: origin.y, minute: 0 }, { x: destination.x, y: destination.y, minute: minutes }
+      ] };
+    }
+    const points = [];
+    let cells = 0;
+    for (let index = destination.index; index >= 0; index = paths.previous[index]) {
+      const { x, y } = board.cells[index];
+      const last = points[points.length - 1];
+      if (last) cells += Math.hypot(x - last.x, y - last.y);
+      points.push({ x, y, minute: paths.distance[index] });
+    }
+    return { minutes: paths.distance[destination.index], distance: cells * cellMeters, points: points.reverse() };
+  }
+
+  function reverseRoute(route) {
+    return {
+      minutes: route.minutes, distance: route.distance,
+      points: [...route.points].reverse().map((point) => ({ ...point, minute: route.minutes - point.minute }))
+    };
+  }
+
+  function compatible(asset, requirement) {
+    return requirement ? asset === requirement : asset !== "boat";
+  }
+
+  function buildTeams(board, fleet, shelterPaths) {
+    const occupied = new Set([board.shelter.index]);
+    return fleet.map((asset, index) => {
+      const { shelter } = board;
+      const angle = index * 2.39996;
+      const radius = 1.8 + index * .16;
+      const target = { x: shelter.x + Math.cos(angle) * radius, y: shelter.y + Math.sin(angle) * radius };
+      const nearby = board.cells
+        .filter((cell) => !occupied.has(cell.index) && (asset === "helicopter"
+          ? cell.type === "open" || cell.type === "road"
+          : Number.isFinite(shelterPaths.get(asset).distance[cell.index])))
+        .sort((a, b) => airDistance(a, target) - airDistance(b, target));
+      const start = nearby[0] ?? shelter;
+      occupied.add(start.index);
+      return { id: index + 1, asset, start, paths: asset === "helicopter" ? null : shortestPaths(board, start.index, asset) };
+    });
+  }
+
+  function placeCases(board, config, total, fleet, shelterPaths, seed) {
+    const groups = new Map(Object.keys(cases).map((id) => [id, []]));
+    const terrain = terrains[config.terrain];
+    for (const cell of board.cells) {
+      if (cell.x < 2 || cell.y < 2 || cell.x > board.columns - 3 || cell.y > board.rows - 3 ||
+          airDistance(cell, board.shelter) < 4.5 || cell.type === "building" || cell.type === "dock") continue;
+      const kind = caseAt(config.terrain, cell);
+      const need = cases[kind].needs;
+      if (!fleet.some((asset) => compatible(asset, need) && (asset === "helicopter" ||
+          Number.isFinite(shelterPaths.get(asset).distance[cell.index])))) continue;
+      const nearest = Math.min(...terrain.clusters.map(([x, y]) => Math.hypot(x - cell.x, y - cell.y)));
+      const rank = nearest * .37 + randomValue(seed + cell.index * 79) * 8;
+      groups.get(kind).push({ cell, rank });
+    }
+    for (const list of groups.values()) list.sort((a, b) => b.rank - a.rank);
+    const mix = caseMix[config.terrain];
+    const priorities = shuffled(Object.keys(urgency).flatMap((color) =>
+      Array.from({ length: config.counts[color] }, () => color)), seed + 701);
+    return priorities.slice(0, total).map((priority, i) => {
+      let kind = mix[i % mix.length];
+      if (!groups.get(kind).length) kind = mix.find((option) => groups.get(option).length);
+      if (!kind) throw new Error("There are too few reachable case locations for this exercise.");
+      return { id: i + 1, priority, kind, need: cases[kind].needs, location: groups.get(kind).pop().cell };
+    });
+  }
+
+  function createScenario(rawConfig) {
+    const total = validateConfig(rawConfig);
+    const config = normalizeConfig(rawConfig);
+    const { terrain: terrainKey } = config;
+    const terrain = terrains[terrainKey];
+    const board = createBoard(terrainKey);
+    const { shelter } = board;
+    const seed = 3101 + Object.keys(terrains).indexOf(terrainKey) * 83 + config.teams * 17 +
+      config.counts.red * 13 + config.counts.orange * 19 + config.counts.green * 29;
+    const fleet = Array.from({ length: config.teams }, (_, i) => terrain.fleet[i % terrain.fleet.length]);
+    const types = [...new Set(fleet)];
+    const shelterPaths = new Map(types.filter((asset) => asset !== "helicopter").map((asset) =>
+      [asset, shortestPaths(board, shelter.index, asset)]));
+    const teams = buildTeams(board, fleet, shelterPaths);
+    const people = placeCases(board, config, total, types, shelterPaths, seed);
+    const initialMesh = mesh.buildMesh(board, people, teams, config.network);
+    for (const person of people) {
+      const signal = initialMesh.routes.get(`p${person.id}`);
+      person.source = signal ? "relay" : "sweep";
+      person.sentAt = .4 + randomValue(seed + person.id * 13) * 1.45;
+      person.receivedAt = person.sentAt + (signal?.delay ?? (14 + airDistance(person.location, shelter) * .4));
+      person.intakeAt = Math.ceil(person.receivedAt);
+    }
+    const travel = teams.map((team) => people.map((person) => {
+      if (!compatible(team.asset, person.need)) return null;
+      const { index } = person.location;
+      const home = shelterPaths.get(team.asset);
+      if (team.asset === "helicopter") {
+        return {
+          first: airDistance(team.start, person.location) * assets.helicopter.pace,
+          home: airDistance(shelter, person.location) * assets.helicopter.pace
+        };
+      }
+      return Number.isFinite(home.distance[index]) ? { first: team.paths.distance[index], home: home.distance[index] } : null;
+    }));
+    const disruption = config.drill ? createDisruption(board) : null;
+    const routeCache = new Map();
+    const closureCache = new Map();
+    const crossingCache = new WeakMap();
+    return { config, board, terrain, shelter, teams, people, initialMesh, shelterPaths, travel,
+      disruption, routeCache, closureCache, crossingCache };
+  }
+
+  function regularLeg(scenario, team, person, slot, returning) {
+    const { board, shelter, shelterPaths, routeCache } = scenario;
+    const fromBase = returning || slot.returned;
+    const origin = fromBase ? shelter : team.start;
+    const key = `${team.asset}:${origin.index}:${person.id}:${returning}`;
+    if (!routeCache.has(key)) {
+      const paths = fromBase ? shelterPaths.get(team.asset) : team.paths;
+      const leg = makeRoute(board, paths, origin, person.location, team.asset);
+      routeCache.set(key, returning ? reverseRoute(leg) : leg);
+    }
+    return routeCache.get(key);
+  }
+
+  function crossingsFor(scenario, route) {
+    const { board, disruption, crossingCache } = scenario;
+    if (crossingCache.has(route)) return crossingCache.get(route);
+    const entries = [];
+    const { closed } = disruption;
+    const { columns } = board;
+    for (let i = 0; i < route.points.length - 1; i += 1) {
+      const { x, y } = route.points[i];
+      const next = route.points[i + 1];
+      if (closed.has(y * columns + x)) continue;
+      const diagonal = x !== next.x && y !== next.y;
+      if (closed.has(next.y * columns + next.x) ||
+          diagonal && (closed.has(y * columns + next.x) || closed.has(next.y * columns + x))) {
+        entries.push(i);
+      }
+    }
+    crossingCache.set(route, entries);
+    return entries;
+  }
+
+  function waitOnRoute(route, depart, index, until) {
+    const point = route.points[index];
+    const at = depart + point.minute;
+    const delay = until - at;
+    return {
+      minutes: route.minutes + delay,
+      distance: route.distance,
+      points: [...route.points.slice(0, index + 1),
+        ...route.points.slice(index).map((waypoint) => ({ ...waypoint, minute: waypoint.minute + delay }))],
+      adjustment: { kind: "hold", at, until, point }
+    };
+  }
+
+  function detourAround(scenario, route, team, depart, index) {
+    const { board, disruption, closureCache } = scenario;
+    const point = route.points[index];
+    const origin = board.cells[point.y * board.columns + point.x];
+    const last = route.points.at(-1);
+    const destination = board.cells[last.y * board.columns + last.x];
+    const key = `${team.asset}:${origin.index}`;
+    if (!closureCache.has(key)) {
+      closureCache.set(key, shortestPaths(board, origin.index, team.asset, disruption.closed));
+    }
+    const paths = closureCache.get(key);
+    const at = depart + point.minute;
+    const minutesAfter = paths.distance[destination.index];
+    const saved = route.minutes - point.minute + disruption.until - at - minutesAfter;
+    if (!Number.isFinite(minutesAfter) || saved <= .05) return null;
+    const alternative = makeRoute(board, paths, origin, destination, team.asset);
+    const prefix = route.points.slice(0, index + 1);
+    const distanceBefore = prefix.slice(1).reduce((total, p, i) => total + airDistance(prefix[i], p) * cellMeters, 0);
+    return {
+      minutes: point.minute + alternative.minutes,
+      distance: distanceBefore + alternative.distance,
+      points: [...prefix, ...alternative.points.slice(1).map((waypoint) => ({ ...waypoint, minute: waypoint.minute + point.minute }))],
+      adjustment: { kind: "reroute", at, point, saved, original: route }
+    };
+  }
+
+  function legAffected(disruption, team, depart, duration) {
+    return disruption && disruption.assets.includes(team.asset) &&
+      depart < disruption.until && depart + duration > disruption.at;
+  }
+
+  function adjustedLeg(scenario, team, route, depart, strategy) {
+    const { disruption } = scenario;
+    if (!legAffected(disruption, team, depart, route.minutes)) return route;
+    if (!disruption.closed.size) {
+      return depart >= disruption.at ? waitOnRoute(route, depart, 0, disruption.until) : route;
+    }
+    const crossing = crossingsFor(scenario, route).find((index) => {
+      const arrival = depart + route.points[index].minute;
+      return arrival >= disruption.at && arrival < disruption.until;
+    });
+    if (crossing === undefined) return route;
+    if (strategy === "priority") {
+      const detour = detourAround(scenario, route, team, depart, crossing);
+      if (detour) return detour;
+    }
+    return waitOnRoute(route, depart, crossing, disruption.until);
+  }
+
+  function forecastDuration(scenario, team, person, slot, returning, depart, duration, strategy) {
+    return legAffected(scenario.disruption, team, depart, duration)
+      ? adjustedLeg(scenario, team, regularLeg(scenario, team, person, slot, returning), depart, strategy).minutes
+      : duration;
+  }
+
+  function isBetter(candidate, next, strategy) {
+    if (!next || candidate.startAt < next.startAt) return true;
+    if (candidate.startAt > next.startAt) return false;
+    if (strategy === "priority" && candidate.rank !== next.rank) return candidate.rank < next.rank;
+    if (strategy === "arrival" && candidate.person.receivedAt !== next.person.receivedAt) {
+      return candidate.person.receivedAt < next.person.receivedAt;
+    }
+    return candidate.score < next.score;
+  }
+
+  function chooseDispatch(scenario, remaining, slots, strategy) {
+    let next;
+    const demand = remaining.reduce((count, person) => {
+      if (person.need) count[person.need] = (count[person.need] ?? 0) + 1;
+      return count;
+    }, {});
+    for (const person of remaining) {
+      for (let i = 0; i < slots.length; i += 1) {
+        const available = scenario.travel[i][person.id - 1];
+        if (!available) continue;
+        const team = scenario.teams[i];
+        const asset = assets[team.asset];
+        const slot = slots[i];
+        const startAt = Math.max(person.intakeAt, slot.ready);
+        if (next && startAt > next.startAt) continue;
+        const depart = startAt + asset.setup;
+        const aware = scenario.disruption && startAt >= scenario.disruption.at;
+        const standard = slot.returned ? available.home : available.first;
+        const outbound = aware ? forecastDuration(scenario, team, person, slot, false, depart, standard, strategy) : standard;
+        const contactAt = depart + outbound;
+        const leaveAt = contactAt + asset.pickup + cases[person.kind].pickup;
+        const inbound = aware ? forecastDuration(scenario, team, person, slot, true, leaveAt, available.home, strategy) : available.home;
+        const safeAt = leaveAt + inbound;
+        const reservePenalty = demand[team.asset] && !person.need ? 6 : 0;
+        const overdue = Math.max(0, startAt - person.sentAt - responseTargets[person.priority]);
+        const score = strategy === "priority"
+          ? contactAt + .22 * (safeAt - startAt) + reservePenalty - .045 * (startAt - person.receivedAt) - overdue * .12
+          : contactAt;
+        const candidate = { i, team, person, rank: urgency[person.priority].rank, score, startAt };
+        if (isBetter(candidate, next, strategy)) next = candidate;
+      }
+    }
+    return next;
+  }
+
+  function planExercise(scenario, strategy = "priority") {
+    if (strategy !== "priority" && strategy !== "arrival") throw new Error("Choose a dispatch strategy.");
+    const remaining = [...scenario.people];
+    const slots = scenario.teams.map(() => ({ ready: 0, returned: false }));
+    const jobs = [];
+    while (remaining.length) {
+      const next = chooseDispatch(scenario, remaining, slots, strategy);
+      if (!next) throw new Error("A case has no compatible rescue team.");
+      const { i, team, person, startAt } = next;
+      const slot = slots[i];
+      const asset = assets[team.asset];
+      const departAt = startAt + asset.setup;
+      const outbound = regularLeg(scenario, team, person, slot, false);
+      const inbound = regularLeg(scenario, team, person, slot, true);
+      const toPerson = adjustedLeg(scenario, team, outbound, departAt, strategy);
+      const contactAt = departAt + toPerson.minutes;
+      const leaveAt = contactAt + asset.pickup + cases[person.kind].pickup;
+      const toShelter = adjustedLeg(scenario, team, inbound, leaveAt, strategy);
+      const safeAt = leaveAt + toShelter.minutes;
+      jobs.push({
+        teamId: team.id, personId: person.id, priority: person.priority, asset: team.asset,
+        receivedAt: person.receivedAt, startAt, departAt, contactAt, leaveAt, safeAt, toPerson, toShelter,
+        targetAt: person.sentAt + responseTargets[person.priority],
+        eligibleUnits: scenario.travel.filter((entries) => entries[person.id - 1]).length
+      });
+      remaining.splice(remaining.indexOf(person), 1);
+      slots[i] = { ready: safeAt, returned: true };
+    }
+    const redJobs = jobs.filter((job) => job.priority === "red");
+    const weight = jobs.reduce((sum, job) => sum + urgency[job.priority].weight, 0);
+    const total = jobs.reduce((sum, job) => sum + job.contactAt * urgency[job.priority].weight, 0);
+    const finishAt = Math.max(...jobs.map((job) => job.safeAt));
+    const byPerson = new Map(jobs.map((job) => [job.personId, job]));
+    const itineraries = new Map(scenario.teams.map((team) => [team.id, jobs.filter((job) => job.teamId === team.id)]));
+    const plan = {
+      strategy, jobs, finishAt, byPerson, itineraries,
+      metrics: {
+        weightedContact: total / weight,
+        redContact: redJobs.length ? redJobs.reduce((sum, job) => sum + job.contactAt, 0) / redJobs.length : null,
+        finishAt,
+        criticalOnTarget: redJobs.filter((job) => job.contactAt <= job.targetAt).length,
+        criticalTotal: redJobs.length
+      }
+    };
+    plan.events = buildEvents(scenario, plan);
+    plan.adjustments = summarize(plan);
+    return plan;
+  }
+
+  function positionOn(route, minute, reducedMotion) {
+    const last = route.points[route.points.length - 1];
+    if (minute <= 0) return route.points[0];
+    if (minute >= route.minutes) return last;
+    let right = 1;
+    while (minute > route.points[right].minute) right += 1;
+    const before = route.points[right - 1];
+    const after = route.points[right];
+    if (reducedMotion) return before;
+    const part = (minute - before.minute) / (after.minute - before.minute);
+    return { x: before.x + (after.x - before.x) * part, y: before.y + (after.y - before.y) * part };
+  }
+
+  function holding(route, now) {
+    const change = route.adjustment;
+    return change?.kind === "hold" && now >= change.at && now < change.until;
+  }
+
+  function sampleExercise(scenario, plan, minute, reducedMotion = false) {
+    const now = Math.min(plan.finishAt, Math.max(0, minute));
+    const people = scenario.people.map((person) => {
+      const job = plan.byPerson.get(person.id);
+      let status = "waiting";
+      let position = person.location;
+      if (now >= job.safeAt) {
+        status = "safe";
+        position = scenario.shelter;
+      } else if (now >= job.leaveAt) {
+        status = "evacuating";
+        position = positionOn(job.toShelter, now - job.leaveAt, reducedMotion);
+      } else if (now >= job.contactAt) {
+        status = "contact";
+      } else if (now >= job.startAt) {
+        status = "assigned";
+      }
+      return { ...person, job, status, position };
+    });
+    const teams = scenario.teams.map((team) => {
+      const itinerary = plan.itineraries.get(team.id);
+      const active = itinerary.find((job) => now >= job.startAt && now < job.safeAt);
+      const finished = itinerary.some((job) => now >= job.safeAt);
+      if (!active) return { ...team, job: null, status: "ready", position: finished ? scenario.shelter : team.start };
+      if (now < active.contactAt) return {
+        ...team, job: active, leg: "outbound", status: holding(active.toPerson, now) ? "holding" :
+          (now < active.departAt ? "mobilizing" : "responding"),
+        position: positionOn(active.toPerson, now - active.departAt, reducedMotion)
+      };
+      if (now < active.leaveAt) {
+        return { ...team, job: active, status: "pickup", position: people[active.personId - 1].location };
+      }
+      return { ...team, job: active, leg: "return", status: holding(active.toShelter, now) ? "holding" : "evacuating",
+        position: positionOn(active.toShelter, now - active.leaveAt, reducedMotion) };
+    });
+    return { minute: now, teams, people };
+  }
+
+  function sectorOf(point) {
+    const row = String.fromCharCode(65 + Math.floor(point.y / 5));
+    const column = String(Math.floor(point.x / 6) + 1).padStart(2, "0");
+    return `Sector ${row}${column}`;
+  }
+
+  const engine = { urgency, terrains, assets, cases, limits, validateConfig, createScenario, planExercise, sampleExercise, sectorOf };
+  if (commonJS) module.exports = engine;
+  else root.RelayAidSimulation = engine;
+})(globalThis);
+
+((root) => {
+  "use strict";
+
+  const commonJS = typeof module !== "undefined" && module.exports;
+  const { trace } = commonJS ? require("./mesh.js") : root.RelayAidMesh;
+  const { cases, urgency, sectorOf } = commonJS ? require("./engine.js") : root.RelayAidSimulation;
+
+  function schedule(nodes, links, sentAt, arrival) {
+    let time = sentAt;
+    return links.map((link, index) => {
+      const departAt = time;
+      time = index === links.length - 1 && arrival !== undefined ? arrival : time + link.delay;
+      return {
+        from: nodes[index], to: nodes[index + 1], radio: link.radio, distance: link.distance,
+        delay: link.delay, departAt, arriveAt: time
+      };
+    });
+  }
+
+  function trafficFor(scenario, person) {
+    if (!person) return null;
+    const mesh = scenario.initialMesh;
+    const id = `p${person.id}`;
+    const address = String(person.id).padStart(3, "0");
+    const phone = mesh.byId.get(id);
+    const command = mesh.byId.get("command");
+    const path = trace(mesh, id);
+    const sos = {
+      id: `SOS-P${address}`, title: "Emergency SOS", kind: "sos", from: phone, to: command,
+      sentAt: person.sentAt, arrivedAt: path ? person.receivedAt : null,
+      payload: `I need rescue in ${sectorOf(person.location)}. ${cases[person.kind].label}. Priority ${urgency[person.priority].label.toLowerCase()}.`,
+      hops: path ? schedule(path.nodes, path.links, person.sentAt, person.receivedAt) : []
+    };
+    if (!path) return { sos, ack: null };
+
+    const replyAt = sos.arrivedAt + .3;
+    const reverse = schedule([...path.nodes].reverse(), [...path.links].reverse(), replyAt);
+    const ack = {
+      id: `ACK-P${address}`, title: "Command acknowledgement", kind: "ack", from: command, to: phone,
+      sentAt: replyAt, arrivedAt: reverse.at(-1).arriveAt,
+      payload: `Command received your SOS from ${sectorOf(person.location)}. Your case appears in the dispatch queue.`,
+      hops: reverse
+    };
+    return { sos, ack };
+  }
+
+  function samplePacket(message, minute) {
+    if (!message || minute < message.sentAt) return { stage: "scheduled", hop: -1, fraction: 0 };
+    if (!message.hops.length) return { stage: "queued", hop: -1, fraction: 0 };
+    if (minute >= message.arrivedAt) return { stage: "delivered", hop: message.hops.length, fraction: 1 };
+    const hop = message.hops.findIndex((entry) => minute < entry.arriveAt);
+    const leg = message.hops[hop];
+    return { stage: "forwarding", hop, fraction: (minute - leg.departAt) / (leg.arriveAt - leg.departAt) };
+  }
+
+  const packets = { trafficFor, samplePacket };
+  if (commonJS) module.exports = packets;
+  else root.RelayAidPackets = packets;
+})(globalThis);
+
+/* The static atlas and moving incident layers share the routing grid. */
+((root) => {
+  "use strict";
+
+  const { assets, cellMeters, riverAxis } = root.RelayAidTerrain;
+  const { radios, trace } = root.RelayAidMesh;
+  const { stageAt } = root.RelayAidOperations;
+  const tile = 18;
+  const fills = {
+    open: ["#e5ebdf", "#e8ebdf", "#e7ebdf", "#e1e8da"],
+    woodland: ["#cdddc5", "#d3e0ca", "#cbdcc3", "#d0dfc8"],
+    road: ["#f4efe0"],
+    trail: ["#e8e9cd"],
+    bridge: ["#f0e7ce"],
+    water: ["#84b5c7", "#8cb9c9", "#86b7c9"],
+    flooded: ["#b3ced0", "#b9d0cf", "#b1cbce", "#bfd4d0"],
+    dock: ["#e7d8b9"],
+    building: ["#d6dfd9", "#d7dfdc", "#d5dedb"],
+    rubble: ["#dac9bb", "#d8c6b9", "#dfcfc0"],
+    staging: ["#f3eedf"],
+    slope: ["#d6dfc7"],
+    rock: ["#bbc8ad"]
+  };
+  const tones = { red: "#a9273a", orange: "#9e4c16", green: "#286d48" };
+  const atlas = new WeakMap();
+  const fontStack = "'Segoe UI', system-ui, sans-serif";
+
+  function pathLine(context, points, color, width, dash = []) {
+    if (points.length < 2) return;
+    context.beginPath();
+    context.moveTo(points[0].x, points[0].y);
+    for (let i = 1; i < points.length; i += 1) context.lineTo(points[i].x, points[i].y);
+    context.strokeStyle = color;
+    context.lineWidth = width;
+    context.lineJoin = "round";
+    context.lineCap = "round";
+    context.setLineDash(dash);
+    context.stroke();
+    context.setLineDash([]);
+  }
+
+  function rect(context, x, y, width, height, radius) {
+    context.beginPath();
+    context.roundRect(x, y, width, height, radius);
+  }
+
+  function variant(cell) {
+    return (cell.x * 29 + cell.y * 31 + cell.x * cell.y * 3) % 61;
+  }
+
+  function drawGround(context, board) {
+    for (const cell of board.cells) {
+      const x = cell.x * tile;
+      const y = cell.y * tile;
+      const mark = variant(cell);
+      const palette = fills[cell.type];
+      const hill = board.terrain === "hill" && ["open", "woodland", "slope", "rock"].includes(cell.type);
+      const contourShade = Math.max(70, 94 - cell.elevation * 1.35 - Number(cell.type === "woodland") * 5);
+      context.fillStyle = hill ? `hsl(83 23% ${contourShade}%)` : palette[mark % palette.length];
+      context.fillRect(x, y, tile, tile);
+
+      if (cell.type === "building") {
+        const inset = mark % 3 + 2;
+        context.fillStyle = "#a4b6b1";
+        context.fillRect(x + inset + 1, y + 3, tile - 2 * inset, tile - 5);
+        context.fillStyle = ["#b6c4be", "#aabbba", "#beccc6"][mark % 3];
+        context.fillRect(x + inset, y + 2, tile - 2 * inset, tile - 6);
+        context.strokeStyle = "#dbe2dd";
+        context.strokeRect(x + inset + .5, y + 2.5, tile - 2 * inset - 1, tile - 6);
+        if (mark % 2 === 0) {
+          context.fillStyle = "#92a6a0";
+          context.fillRect(x + inset + 2, y + 5, 3, 2);
+        }
+      } else if (cell.type === "rubble") {
+        context.fillStyle = mark % 2 ? "#ad9281" : "#b79d8d";
+        context.fillRect(x + 3, y + mark % 6 + 2, 5, 2);
+        context.fillRect(x + 10, y + 11, 3, 3);
+        context.fillStyle = "#ece1d5";
+        context.fillRect(x + 9, y + 4, 2, 3);
+      } else if (cell.type === "woodland") {
+        context.fillStyle = "#73957545";
+        context.beginPath();
+        context.ellipse(x + 3 + mark % 11, y + 5 + mark % 8, 2.1, 1.65, 0, 0, Math.PI * 2);
+        context.fill();
+        context.fillRect(x + 2 + mark % 4, y + 12, 1.5, 1.5);
+      } else if (cell.type === "water" || cell.type === "flooded") {
+        context.strokeStyle = cell.type === "water" ? "#d4e8eb82" : "#7babb64c";
+        context.lineWidth = .85;
+        const shift = mark % 7;
+        context.beginPath();
+        context.moveTo(x + shift, y + 6);
+        context.lineTo(x + shift + 6, y + 6);
+        context.moveTo(x + shift + 4, y + 13);
+        context.lineTo(x + shift + 10, y + 13);
+        context.stroke();
+      }
+    }
+  }
+
+  function drawRoads(context, board) {
+    for (const cell of board.cells) {
+      if (!["road", "trail", "bridge"].includes(cell.type)) continue;
+      const origin = { x: (cell.x + .5) * tile, y: (cell.y + .5) * tile };
+      for (const [dx, dy] of [[1, 0], [0, 1]]) {
+        if (cell.x + dx >= board.columns || cell.y + dy >= board.rows) continue;
+        const next = board.cells[(cell.y + dy) * board.columns + cell.x + dx];
+        if (!["road", "trail", "bridge"].includes(next.type)) continue;
+        const target = { x: origin.x + dx * tile, y: origin.y + dy * tile };
+        const trail = cell.type === "trail" || next.type === "trail";
+        pathLine(context, [origin, target], trail ? "#82937482" : "#a49d82a1", trail ? 1.1 : .85, trail ? [2, 3] : []);
+        if (cell.type === "bridge" || next.type === "bridge") {
+          for (const offset of [-4, 4]) {
+            pathLine(context, [
+              { x: origin.x + offset * dy, y: origin.y + offset * dx },
+              { x: target.x + offset * dy, y: target.y + offset * dx }
+            ], "#aa9270", 1);
+          }
+        }
+      }
+    }
+  }
+
+  function contour(context, board, height) {
+    context.beginPath();
+    for (let y = 0; y < board.rows - 1; y += 1) {
+      for (let x = 0; x < board.columns - 1; x += 1) {
+        const index = y * board.columns + x;
+        const corners = [board.cells[index], board.cells[index + 1],
+          board.cells[index + board.columns + 1], board.cells[index + board.columns]];
+        const cuts = [];
+        for (let i = 0; i < 4; i += 1) {
+          const a = corners[i];
+          const b = corners[(i + 1) % 4];
+          if ((height < a.elevation) === (height < b.elevation)) continue;
+          const part = (height - a.elevation) / (b.elevation - a.elevation);
+          cuts.push({ x: (a.x + .5 + (b.x - a.x) * part) * tile, y: (a.y + .5 + (b.y - a.y) * part) * tile });
+        }
+        for (let i = 0; i + 1 < cuts.length; i += 2) {
+          context.moveTo(cuts[i].x, cuts[i].y);
+          context.lineTo(cuts[i + 1].x, cuts[i + 1].y);
+        }
+      }
+    }
+    context.strokeStyle = height % 5 === 0 ? "#6b86688b" : "#718c6c50";
+    context.lineWidth = height % 5 === 0 ? 1.15 : .85;
+    context.stroke();
+  }
+
+  function drawParcels(context, board) {
+    context.lineWidth = .7;
+    context.strokeStyle = "#8b9b7e52";
+    for (let y = 1; y < board.rows - 3; y += 4) {
+      for (let x = 1; x < board.columns - 4; x += 5) {
+        const end = x + 3;
+        const corners = [board.cells[y * board.columns + x], board.cells[y * board.columns + end],
+          board.cells[(y + 2) * board.columns + x], board.cells[(y + 2) * board.columns + end]];
+        if (corners.some((cell) => cell.type !== "open")) continue;
+        context.strokeRect((x + .3) * tile, (y + .25) * tile, 3.55 * tile, 2.55 * tile);
+        for (let i = 1; i < 3; i += 1) {
+          context.beginPath();
+          context.moveTo((x + .3) * tile, (y + .25 + .78 * i) * tile);
+          context.lineTo((x + 3.85) * tile, (y + .25 + .78 * i) * tile);
+          context.stroke();
+        }
+      }
+    }
+  }
+
+  function boardImage(board) {
+    if (atlas.has(board)) return atlas.get(board);
+    const image = document.createElement("canvas");
+    image.width = board.columns * tile;
+    image.height = board.rows * tile;
+    const context = image.getContext("2d");
+    drawGround(context, board);
+    if (board.terrain === "hill") {
+      for (let level = 2; level < 16; level += 1) contour(context, board, level);
+    }
+    if (board.terrain === "flood") {
+      drawParcels(context, board);
+      const flow = Array.from({ length: board.rows * 3 }, (_, i) => ({
+        x: (riverAxis(i / 3) + .5) * tile, y: (i / 3) * tile
+      }));
+      pathLine(context, flow, "#e3f2ec69", .9, [6, 8]);
+    }
+    drawRoads(context, board);
+    context.strokeStyle = "#50695738";
+    context.lineWidth = .85;
+    context.beginPath();
+    for (let x = 0; x <= board.columns; x += 6) {
+      context.moveTo(x * tile + .5, 0);
+      context.lineTo(x * tile + .5, image.height);
+    }
+    for (let y = 0; y <= board.rows; y += 5) {
+      context.moveTo(0, y * tile + .5);
+      context.lineTo(image.width, y * tile + .5);
+    }
+    context.stroke();
+    atlas.set(board, image);
+    return image;
+  }
+
+  function routeFor(team) {
+    if (!team?.job) return null;
+    return team.leg === "return" ? team.job.toShelter : team.job.toPerson;
+  }
+
+  function shownRoute(route, minute) {
+    return route?.adjustment?.original && minute < route.adjustment.at ? route.adjustment.original : route;
+  }
+
+  function origin(length, center, output, scale) {
+    const extent = length * scale;
+    return extent <= output ? (output - extent) / 2 : Math.min(0, Math.max(output - extent, output / 2 - center * scale));
+  }
+
+  function cameraFor(board, width, height, main, focal, route, zoom) {
+    if (main) {
+      const fit = Math.min(width / board.columns, height / board.rows);
+      const scaleX = Math.min(width / board.columns, fit * 1.55) * zoom;
+      const scaleY = Math.min(height / board.rows, fit * 1.18) * zoom;
+      const focus = zoom > 1 ? focal[0] : null;
+      return {
+        scaleX, scaleY,
+        x: origin(board.columns, focus ? focus.x + .5 : board.columns / 2, width, scaleX),
+        y: origin(board.rows, focus ? focus.y + .5 : board.rows / 2, height, scaleY)
+      };
+    }
+    const points = [...focal, ...(route?.points ?? [])];
+    const xs = points.map((point) => point.x + .5);
+    const ys = points.map((point) => point.y + .5);
+    const left = points.length ? Math.min(...xs) : board.columns / 2;
+    const right = points.length ? Math.max(...xs) : left;
+    const top = points.length ? Math.min(...ys) : board.rows / 2;
+    const bottom = points.length ? Math.max(...ys) : top;
+    const scale = Math.min(width / (right - left + 7), height / (bottom - top + 7), 23);
+    return {
+      scaleX: scale, scaleY: scale,
+      x: origin(board.columns, (left + right) / 2, width, scale),
+      y: origin(board.rows, (top + bottom) / 2, height, scale)
+    };
+  }
+
+  function label(context, x, y, value, width, height, dark = false) {
+    if (x < -30 || x > width + 15 || y < -22 || y > height + 15) return;
+    context.font = `650 10px ${fontStack}`;
+    const surfaceWidth = Math.ceil(context.measureText(value).width) + 10;
+    const left = Math.max(3, Math.min(width - surfaceWidth - 3, x));
+    const top = Math.max(3, Math.min(height - 17, y));
+    rect(context, left, top, surfaceWidth, 15, 4);
+    context.fillStyle = dark ? "#163a32" : "#fbfdf5f5";
+    context.fill();
+    context.fillStyle = dark ? "#fff" : "#21483a";
+    context.textAlign = "left";
+    context.textBaseline = "middle";
+    context.fillText(value, left + 5, top + 7.5);
+  }
+
+  function note(context, x, y, value, color = "#425e52") {
+    context.font = `660 10px ${fontStack}`;
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.strokeStyle = "#f4f5ebdb";
+    context.lineWidth = 2.7;
+    context.strokeText(value, x, y);
+    context.fillStyle = color;
+    context.fillText(value, x, y);
+  }
+
+  function routeLine(context, project, team, focused, ready, minute) {
+    const planned = routeFor(team);
+    const route = shownRoute(planned, minute);
+    if (!route) return;
+    const change = route.adjustment;
+    const detour = change?.kind === "reroute";
+    const points = route.points.map(project);
+    if (detour && focused) pathLine(context, change.original.points.map(project), "#95624185", 1.55, [2, 4]);
+    if (focused) pathLine(context, points, "#f8faf2c9", 4.1);
+    const color = detour ? "#19738c" : assets[team.asset].color;
+    pathLine(context, points, focused ? color : `${color}80`,
+      focused ? 2.25 : 1.15, ready || team.leg !== "return" ? [5, 3] : []);
+  }
+
+  function travelWake(context, project, team, minute, span) {
+    const route = routeFor(team);
+    if (!route || (team.status !== "responding" && team.status !== "evacuating")) return;
+    const start = team.leg === "return" ? team.job.leaveAt : team.job.departAt;
+    const offset = minute - start;
+    const window = Math.max(.75, span * .28);
+    const wake = route.points
+      .filter((point) => point.minute <= offset && point.minute >= offset - window)
+      .map(project);
+    wake.push(project(team.position));
+    pathLine(context, wake, "#f7fcf2", 4.8);
+    pathLine(context, wake, assets[team.asset].color, 2.35);
+  }
+
+  function ring(context, point, radius, color) {
+    context.beginPath();
+    context.arc(point.x, point.y, radius, 0, Math.PI * 2);
+    context.fillStyle = "#fafff0cf";
+    context.fill();
+    context.strokeStyle = color;
+    context.lineWidth = 1.25;
+    context.stroke();
+  }
+
+  function incidentMarker(context, point, priority, size, focused, online) {
+    const { x, y } = point;
+    const color = tones[priority];
+    if (focused) ring(context, point, size + 4, color);
+    context.beginPath();
+    if (priority === "red") context.arc(x, y, size, 0, Math.PI * 2);
+    else if (priority === "orange") {
+      context.moveTo(x, y - size - .6);
+      context.lineTo(x + size + .6, y);
+      context.lineTo(x, y + size + .6);
+      context.lineTo(x - size - .6, y);
+      context.closePath();
+    } else rect(context, x - size, y - size, size * 2, size * 2, 1.5);
+    context.fillStyle = online ? color : "#f8f9ef";
+    context.fill();
+    context.strokeStyle = online ? "#fdfdf5" : color;
+    context.lineWidth = online ? 1 : 1.45;
+    context.stroke();
+  }
+
+  const teamGlyph = {
+    ground: [[[-4, 2], [-4, -2], [1, -2], [3.8, .1], [3.8, 2], [-4, 2]], [[-2.7, 3.1], [-2.5, 3.1]], [[2.2, 3.1], [2.4, 3.1]]],
+    boat: [[[-4.35, .5], [-2.8, 2.8], [2.35, 2.8], [4.35, .5], [-4.35, .5]], [[-2, .4], [-1.1, -2.5], [1.6, -2.5], [2, .4]]],
+    helicopter: [[[-3.8, -2.9], [3.6, -2.9]], [[0, -2.9], [0, -1]], [[-2.4, -1], [1.7, -1], [3.5, .1], [2.4, 1.9], [-2.4, 1.9], [-2.4, -1]], [[-4.35, .2], [-2.4, .2]], [[-.9, 3.1], [2.4, 3.1]]],
+    crane: [[[-4, 3], [3.6, 3]], [[-2.2, 3], [-2.2, .2], [2.9, -3.7], [2.9, -.4], [1.75, .45]]],
+    technical: [[[-4, 2.8], [-4, -2.45], [3.4, -2.45], [3.4, 2.8], [-4, 2.8]], [[-2.25, .25], [1.7, .25]], [[-.3, -1.4], [-.3, 1.9]]]
+  };
+
+  function unitMarker(context, point, asset, size, focused) {
+    const color = assets[asset].color;
+    if (focused) ring(context, point, size + 3.4, color);
+    rect(context, point.x - size, point.y - size, size * 2, size * 2, 3);
+    context.fillStyle = color;
+    context.fill();
+    context.strokeStyle = "#fcfdf5";
+    context.lineWidth = 1.15;
+    context.stroke();
+    const resize = size / 7;
+    for (const stroke of teamGlyph[asset]) {
+      pathLine(context, stroke.map(([x, y]) => ({ x: point.x + x * resize, y: point.y + y * resize })), "#fff", 1.05);
+    }
+  }
+
+  function relayMarker(context, point) {
+    const { x, y } = point;
+    context.beginPath();
+    context.moveTo(x, y - 4.5);
+    context.lineTo(x + 4.5, y);
+    context.lineTo(x, y + 4.5);
+    context.lineTo(x - 4.5, y);
+    context.closePath();
+    context.fillStyle = "#e9faf0";
+    context.fill();
+    context.strokeStyle = "#226e68";
+    context.lineWidth = 1.2;
+    context.stroke();
+  }
+
+  function commandMarker(context, point) {
+    const { x, y } = point;
+    rect(context, x - 9, y - 9, 18, 18, 4);
+    context.fillStyle = "#ecf5e3";
+    context.fill();
+    context.strokeStyle = "#466e47";
+    context.lineWidth = 1.45;
+    context.stroke();
+    pathLine(context, [
+      { x: x - 5.5, y: y - .6 }, { x, y: y - 5 }, { x: x + 5.5, y: y - .6 }
+    ], "#3c6342", 1.2);
+    pathLine(context, [
+      { x: x - 3.1, y: y - .7 }, { x: x - 3.1, y: y + 4 }, { x: x + 3.4, y: y + 4 }, { x: x + 3.4, y: y - .7 }
+    ], "#3c6342", 1.2);
+  }
+
+  function hopPoint(path, positions, progress) {
+    let remaining = path.delay * progress;
+    for (let i = 0; i < path.links.length; i += 1) {
+      const link = path.links[i];
+      if (remaining > link.delay && i < path.links.length - 1) {
+        remaining -= link.delay;
+        continue;
+      }
+      const from = positions.get(path.nodes[i].id);
+      const to = positions.get(path.nodes[i + 1].id);
+      if (!from || !to) return null;
+      const fraction = Math.min(1, remaining / link.delay);
+      return { x: from.x + (to.x - from.x) * fraction, y: from.y + (to.y - from.y) * fraction };
+    }
+    return null;
+  }
+
+  function networkLayer(context, project, mesh, snapshot, selected, main, options) {
+    const positions = new Map(mesh.nodes.map((node) => [node.id, node.point]));
+    for (const person of snapshot.people) positions.set(`p${person.id}`, person.status === "safe" ? null : person.position);
+    for (const team of snapshot.teams) positions.set(`t${team.id}`, team.position);
+    const pointsFor = (link) => [positions.get(link.a), positions.get(link.b)].filter(Boolean).map(project);
+    if (main) {
+      context.globalAlpha = .24;
+      for (const link of mesh.shortLinks) pathLine(context, pointsFor(link), radios[link.radio].color, .7);
+      context.globalAlpha = .53;
+      for (const link of mesh.tree) {
+        pathLine(context, pointsFor(link), radios[link.radio].color, .9, link.radio === "lora" ? [3, 3] : []);
+      }
+      context.globalAlpha = 1;
+    }
+
+    const path = selected ? trace(mesh, `p${selected.id}`) : null;
+    if (path && selected.status !== "safe") {
+      for (const link of path.links) {
+        const points = pointsFor(link);
+        pathLine(context, points, "#f7fcf3", main ? 3.8 : 2.75);
+        pathLine(context, points, radios[link.radio].color, main ? 2 : 1.65, [4, 2]);
+      }
+      if (options.moving && path.links.length) {
+        const cycle = Math.max(2, options.motionWindow * 1.4);
+        const progress = snapshot.minute % cycle / cycle;
+        for (const [lag, size, opacity] of [[.085, 1.6, .44], [.04, 2.25, .7], [0, 3.6, 1]]) {
+          if (progress < lag) continue;
+          const point = hopPoint(path, positions, progress - lag);
+          if (!point) continue;
+          context.globalAlpha = opacity;
+          ring(context, project(point), size, "#125767");
+        }
+        context.globalAlpha = 1;
+      }
+    }
+    for (const relay of mesh.nodes) {
+      if (relay.kind !== "relay" || !main) continue;
+      relayMarker(context, project(relay.point));
+    }
+  }
+
+  function messagePath(context, project, packet, width, height, reduced) {
+    const { message, progress } = packet;
+    const { hops } = message;
+    if (!hops.length) return;
+    for (const [index, hop] of hops.entries()) {
+      const current = progress.stage === "forwarding" && index === progress.hop;
+      const done = index < progress.hop;
+      const from = project(hop.from.point);
+      const to = project(hop.to.point);
+      const color = radios[hop.radio].color;
+      context.globalAlpha = current || done ? 1 : .52;
+      pathLine(context, [from, to], "#fbfff6", current ? 6 : 4.1);
+      pathLine(context, [from, to], color, current ? 3.2 : 2, current || done ? [] : [3, 3]);
+      context.globalAlpha = 1;
+      if (current) {
+        ring(context, from, 5.3, color);
+        ring(context, to, 5.3, color);
+        const length = Math.hypot(to.x - from.x, to.y - from.y);
+        if (length > 15) {
+          const dx = (to.x - from.x) / length;
+          const dy = (to.y - from.y) / length;
+          const arrow = { x: to.x - dx * 9, y: to.y - dy * 9 };
+          pathLine(context, [
+            { x: arrow.x - dx * 5 - dy * 3, y: arrow.y - dy * 5 + dx * 3 }, arrow,
+            { x: arrow.x - dx * 5 + dy * 3, y: arrow.y - dy * 5 - dx * 3 }
+          ], color, 2);
+        }
+        if (!reduced) {
+          const point = {
+            x: from.x + (to.x - from.x) * progress.fraction,
+            y: from.y + (to.y - from.y) * progress.fraction
+          };
+          ring(context, point, 5, color);
+          context.beginPath();
+          context.arc(point.x, point.y, 2.5, 0, Math.PI * 2);
+          context.fillStyle = color;
+          context.fill();
+        }
+      }
+    }
+    const active = hops[progress.hop];
+    if (active) {
+      const from = project(active.from.point);
+      const to = project(active.to.point);
+      label(context, from.x - 12, from.y - 24, active.from.label, width, height, true);
+      label(context, to.x + 7, to.y + 7, active.to.label, width, height, true);
+    } else if (progress.stage === "delivered") {
+      const end = project(message.to.point);
+      ring(context, end, 7, "#266446");
+      label(context, end.x + 9, end.y - 22, `${message.to.label} received`, width, height, true);
+    }
+  }
+
+  function drawDisruption(context, disruption, project, camera) {
+    const mark = project(disruption.mark);
+    if (disruption.blocked.length) {
+      for (const cell of disruption.blocked) {
+        const point = project(cell);
+        const halfX = camera.scaleX * .49;
+        const halfY = camera.scaleY * .49;
+        context.fillStyle = "#c77542b0";
+        context.fillRect(point.x - halfX, point.y - halfY, halfX * 2, halfY * 2);
+        pathLine(context, [{ x: point.x - halfX, y: point.y + halfY }, { x: point.x + halfX, y: point.y - halfY }],
+          "#7c401dbf", 1.4);
+      }
+      return { point: mark, label: "Closed route" };
+    }
+    context.save();
+    context.beginPath();
+    context.ellipse(mark.x, mark.y, camera.scaleX * 3.5, camera.scaleY * 3.5, 0, 0, Math.PI * 2);
+    context.fillStyle = "#c67b3b36";
+    context.strokeStyle = "#925221";
+    context.lineWidth = 1.4;
+    context.setLineDash([5, 4]);
+    context.fill();
+    context.stroke();
+    context.restore();
+    return { point: mark, label: "Wind hold" };
+  }
+
+  const effectColors = {
+    intake: "#267675", contact: "#287285", shelter: "#3b7547",
+    hazard: "#9f4c28", clear: "#4e7743", reroute: "#19738c", hold: "#a15e2d"
+  };
+
+  function drawSceneEffects(context, project, scenario, person, main, options) {
+    const grouped = new Set();
+    for (const event of options.sceneEvents ?? []) {
+      if (!main && (!person || person.id !== event.personId)) continue;
+      if (event.kind === "shelter") {
+        if (grouped.has("shelter")) continue;
+        grouped.add("shelter");
+      }
+      const point = project(event.kind === "intake" ? scenario.shelter : event.point);
+      const age = options.moving ? event.age : .26;
+      const spread = options.reduced ? 10 : 6 + 16 * (1 - (1 - age) ** 2);
+      context.save();
+      context.globalAlpha = options.reduced ? .65 : .82 * (1 - age);
+      context.strokeStyle = effectColors[event.kind];
+      context.lineWidth = 2;
+      context.beginPath();
+      context.arc(point.x, point.y, spread, 0, Math.PI * 2);
+      context.stroke();
+      context.restore();
+    }
+  }
+
+  function relayPreview(context, point) {
+    context.save();
+    context.beginPath();
+    context.arc(point.x, point.y, 10, 0, Math.PI * 2);
+    context.fillStyle = "#edf9eedb";
+    context.strokeStyle = "#26705c";
+    context.setLineDash([2, 3]);
+    context.fill();
+    context.stroke();
+    context.restore();
+    relayMarker(context, point);
+  }
+
+  function drawReference(context, board, project, width, height, camera) {
+    if (width < 480) return;
+    for (const [x, y, name] of board.places) {
+      const point = project({ x, y });
+      if (point.x >= 45 && point.x <= width - 45 && point.y >= 20 && point.y <= height - 21) {
+        note(context, point.x, point.y, name);
+      }
+    }
+    for (let i = 0; i < board.columns / 6; i += 1) {
+      const point = project({ x: i * 6 + 2.5, y: board.rows - 1 });
+      note(context, point.x, height - 9, String(i + 1).padStart(2, "0"), "#466455");
+    }
+    for (let i = 0; i < board.rows / 5; i += 1) {
+      const point = project({ x: .5, y: i * 5 + 2 });
+      note(context, 9, point.y, String.fromCharCode(65 + i), "#466455");
+    }
+    const x = width - 14;
+    const y = height - 29;
+    const span = 500 / cellMeters * camera.scaleX;
+    pathLine(context, [{ x: x - span, y }, { x, y }], "#f9faf1", 4);
+    pathLine(context, [{ x: x - span, y }, { x, y }], "#365849", 1.75);
+    note(context, x - span / 2, y - 9, "500 m");
+  }
+
+  function samePosition(first, second) {
+    return first?.x === second?.x && first?.y === second?.y;
+  }
+
+  function create(canvas) {
+    const context = canvas.getContext("2d");
+    let hits = [];
+
+    function draw({ scenario, snapshot, person, team, view, ready, mesh, options = {} }) {
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      if (!width || !height) return;
+      const density = Math.min(root.devicePixelRatio || 1, 2);
+      const pixelsWide = Math.round(width * density);
+      const pixelsHigh = Math.round(height * density);
+      if (canvas.width !== pixelsWide || canvas.height !== pixelsHigh) {
+        canvas.width = pixelsWide;
+        canvas.height = pixelsHigh;
+      }
+      context.setTransform(pixelsWide / width, 0, 0, pixelsHigh / height, 0, 0);
+      context.fillStyle = "#dde6df";
+      context.fillRect(0, 0, width, height);
+      hits = [];
+
+      const main = view === "main";
+      const { board, shelter } = scenario;
+      const focal = [person?.position, team?.position].filter(Boolean);
+      const camera = cameraFor(board, width, height, main, focal, ready ? null : shownRoute(routeFor(team), snapshot.minute), options.zoom ?? 1);
+      const project = (point) => ({
+        x: camera.x + (point.x + .5) * camera.scaleX,
+        y: camera.y + (point.y + .5) * camera.scaleY
+      });
+      context.drawImage(boardImage(board), camera.x, camera.y, board.columns * camera.scaleX, board.rows * camera.scaleY);
+      if (main) drawReference(context, board, project, width, height, camera);
+      const disruption = scenario.disruption;
+      const closure = main && disruption && stageAt(disruption, snapshot.minute) === "active"
+        ? drawDisruption(context, disruption, project, camera) : null;
+      if (mesh && options.showMesh && view !== "rescuer") {
+        networkLayer(context, project, mesh, snapshot, main && options.packet ? null : person, main, options);
+      }
+
+      const people = main ? snapshot.people : [person].filter(Boolean);
+      const teams = main ? snapshot.teams : [team].filter(Boolean);
+      if (options.showRoutes !== false) {
+        for (const entry of teams) routeLine(context, project, entry, entry.id === team?.id, ready, snapshot.minute);
+        if (ready && main && options.previewTeam) routeLine(context, project, options.previewTeam, true, true, 0);
+        if (team && options.moving) travelWake(context, project, team, snapshot.minute, options.motionWindow);
+      }
+      drawSceneEffects(context, project, scenario, person, main, options);
+      const command = project(shelter);
+      commandMarker(context, command);
+      const safe = snapshot.people.filter((entry) => entry.status === "safe").length;
+
+      const labels = [];
+      const orderedPeople = people.filter((entry) => entry.id !== person?.id);
+      if (person) orderedPeople.push(person);
+      const baseSize = main ? Math.max(2.5, Math.min(4, camera.scaleX * .29)) : 5.7;
+      for (const entry of orderedPeople) {
+        if (entry.status === "safe") continue;
+        const point = project(entry.position);
+        const focused = entry.id === person?.id;
+        if (teams.some((unit) => unit.job?.personId === entry.id && samePosition(unit.position, entry.position))) {
+          point.x -= 5;
+          point.y -= 5;
+        }
+        incidentMarker(context, point, entry.priority, focused ? baseSize + 2 : baseSize, focused,
+          !mesh || mesh.routes.has(`p${entry.id}`));
+        hits.push({ ...point, kind: "person", id: entry.id });
+        if (focused) {
+          const chip = main ? `P${entry.id}` : (view === "requester" ? "You" : `Person ${entry.id}`);
+          labels.push({ x: point.x + 8, y: point.y - 22, chip, dark: false });
+        }
+      }
+
+      const orderedTeams = teams.filter((entry) => entry.id !== team?.id);
+      if (team) orderedTeams.push(team);
+      let returned = 0;
+      for (const entry of orderedTeams) {
+        const point = project(entry.position);
+        const focused = entry.id === team?.id;
+        if (main && samePosition(entry.position, shelter)) {
+          point.x += 16 + (returned % 4) * 13;
+          point.y += 6 + Math.floor(returned / 4) * 12;
+          returned += 1;
+        } else if (entry.job && people.some((candidate) =>
+          candidate.id === entry.job.personId && samePosition(candidate.position, entry.position))) {
+          point.x += 5;
+          point.y += 5;
+        }
+        unitMarker(context, point, entry.asset, focused ? 8 : (main ? 5.8 : 7), focused);
+        hits.push({ ...point, kind: "team", id: entry.id });
+        if (focused) {
+          const short = assets[entry.asset].short;
+          const chip = main ? `${short} T${entry.id}` : (view === "rescuer" ? "You" : `${short} ${entry.id}`);
+          labels.push({ x: point.x + 9, y: point.y + 7, chip, dark: true });
+        }
+      }
+      for (const entry of labels) label(context, entry.x, entry.y, entry.chip, width, height, entry.dark);
+      if (main || person?.status === "safe") {
+        label(context, command.x - (main ? 90 : 15), command.y - 23,
+          safe ? `Shelter · ${safe} safe` : "Command", width, height, true);
+      }
+      if (closure) label(context, closure.point.x - 17, closure.point.y - 34, closure.label, width, height, true);
+      if (main && options.relaySite) {
+        const site = project(options.relaySite);
+        relayPreview(context, site);
+        label(context, site.x + 11, site.y - 17, "Suggested relay", width, height, true);
+      }
+      if (main && options.packet) messagePath(context, project, options.packet, width, height, options.reduced);
+    }
+
+    function hit(clientX, clientY) {
+      const bounds = canvas.getBoundingClientRect();
+      let best = null;
+      let distance = 13;
+      for (const entry of hits) {
+        const current = Math.hypot(clientX - bounds.left - entry.x, clientY - bounds.top - entry.y);
+        if (current < distance) {
+          best = entry;
+          distance = current;
+        }
+      }
+      return best;
+    }
+
+    return { draw, hit };
+  }
+
+  root.RelayAidExerciseMap = { create };
+})(globalThis);
+
+((root) => {
+  "use strict";
+
+  const { trafficFor, samplePacket } = root.RelayAidPackets;
+  const { modes } = root.RelayAidMesh;
+  const radios = { ble: "BLE", wifi: "Wi-Fi Direct", lora: "LoRa" };
+  const deviceRoles = { person: "Phone", team: "Crew", relay: "Relay", command: "Gateway" };
+  const byId = (id) => document.getElementById(id);
+  const decimal = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
+
+  function write(id, text) {
+    const target = byId(id);
+    if (target.textContent !== text) target.textContent = text;
+  }
+
+  function distance(meters) {
+    return meters >= 1000 ? `${decimal.format(meters / 1000)} km` : `${Math.round(meters)} m`;
+  }
+
+  function labelFor(message, progress) {
+    if (!message) return "Select a case";
+    if (progress.stage === "queued") return "Queued · out of reach";
+    if (progress.stage === "delivered") return message.kind === "sos" ? "Received at command" : "Acknowledged on phone";
+    if (progress.stage === "forwarding") return `Hop ${progress.hop + 1} of ${message.hops.length}`;
+    return "Waiting to send";
+  }
+
+  function chainNode(node) {
+    const chip = document.createElement("li");
+    const title = document.createElement("strong");
+    const role = document.createElement("small");
+    title.textContent = node.label;
+    role.textContent = deviceRoles[node.kind];
+    chip.dataset.kind = node.kind;
+    chip.append(title, role);
+    return chip;
+  }
+
+  function hopRow(hop, index) {
+    const row = document.createElement("tr");
+    const number = document.createElement("th");
+    number.scope = "row";
+    number.textContent = index + 1;
+    row.append(number);
+    for (const value of [
+      `${hop.from.label} → ${hop.to.label}`, radios[hop.radio], distance(hop.distance),
+      `${decimal.format(hop.delay * 60)} s`, "Waiting"
+    ]) {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.append(cell);
+    }
+    row.cells[2].dataset.radio = hop.radio;
+    return row;
+  }
+
+  function create({ redraw, prepare, followPerson }) {
+    const kindControl = byId("packet-mode");
+    const play = byId("packet-play");
+    const step = byId("packet-step");
+    const close = byId("packet-live");
+    const fieldButton = byId("mesh-packet-button");
+    const longest = byId("packet-longest");
+    const hud = byId("packet-hud");
+    const hopRegion = byId("packet-hop-region");
+    let scenario;
+    let selectedId = null;
+    let traffic;
+    let shown;
+    let kind = "sos";
+    let playback = null;
+    let frame;
+    let previousStamp;
+    let lastDraw = 0;
+    let lastMesh;
+    let stageKey = "";
+    let chain = [];
+    let rows = [];
+
+    function activeMessage() {
+      return traffic?.[kind] ?? null;
+    }
+
+    function pause() {
+      cancelAnimationFrame(frame);
+      previousStamp = undefined;
+      lastDraw = 0;
+      if (playback) playback.playing = false;
+    }
+
+    function clear() {
+      pause();
+      playback = null;
+    }
+
+    function renderMessage(message) {
+      shown = message;
+      stageKey = "";
+      write("packet-id", message?.id ?? "Emergency SOS");
+      write("packet-address", message ? `${message.from.label} → ${message.to.label}` : "Phone to command");
+      write("packet-payload", message?.payload ?? "Select a person to inspect the message.");
+      chain = message ? [message.from, ...message.hops.map((hop) => hop.to)].map(chainNode) : [];
+      rows = message ? message.hops.map(hopRow) : [];
+      byId("packet-chain").replaceChildren(...chain);
+      const table = byId("packet-rows");
+      if (rows.length) table.replaceChildren(...rows);
+      else {
+        const empty = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 6;
+        cell.textContent = message ? "The SOS waits for a path from the phone to command." : "Select a person to see their forwarding path.";
+        empty.append(cell);
+        table.replaceChildren(empty);
+      }
+      hopRegion.scrollTop = 0;
+      const total = message?.hops.reduce((sum, hop) => sum + hop.distance, 0) ?? 0;
+      write("packet-path-summary", rows.length ? `${rows.length} ${rows.length === 1 ? "hop" : "hops"} · ${distance(total)}` : "");
+    }
+
+    function renderStages(progress) {
+      const key = `${progress.stage}:${progress.hop}`;
+      if (stageKey === key) return;
+      stageKey = key;
+      byId("packet-status").dataset.stage = progress.stage;
+      for (const [index, row] of rows.entries()) {
+        const earlier = index < progress.hop;
+        const current = progress.stage === "forwarding" && progress.hop === index;
+        row.dataset.stage = earlier ? "done" : current ? "current" : "waiting";
+        if (current) row.setAttribute("aria-current", "step");
+        else row.removeAttribute("aria-current");
+        row.cells[5].textContent = earlier ? "Forwarded" : current ? "Forwarding" : "Waiting";
+      }
+      for (const [index, chip] of chain.entries()) {
+        if (progress.stage === "delivered" && index === rows.length) chip.dataset.stage = "received";
+        else if (index < progress.hop || progress.stage === "delivered") chip.dataset.stage = "done";
+        else chip.dataset.stage = index === Math.max(0, progress.hop) ? "current" : "waiting";
+      }
+      if (playback && progress.stage === "forwarding") {
+        const active = rows[progress.hop];
+        const row = active.getBoundingClientRect();
+        const viewport = hopRegion.getBoundingClientRect();
+        const top = viewport.top + active.closest("table").tHead.offsetHeight;
+        if (row.bottom > viewport.bottom) hopRegion.scrollTop += row.bottom - viewport.bottom + 2;
+        else if (row.top < top) hopRegion.scrollTop += row.top - top - 2;
+      }
+    }
+
+    function timing(message, progress) {
+      if (!message) return "";
+      const sent = decimal.format(message.sentAt);
+      if (progress.stage === "scheduled") return `Scheduled send at ${sent} min`;
+      if (progress.stage === "delivered") return `Sent at ${sent} min · Received at ${decimal.format(message.arrivedAt)} min`;
+      if (progress.stage === "queued") return `Queued at ${sent} min on ${message.from.label}`;
+      return `Sent at ${sent} min · Awaiting delivery`;
+    }
+
+    function phoneMessage(message, progress, minute) {
+      if (!traffic) return "Select a person to see their SOS.";
+      const packet = playback ? message : (traffic.ack && minute >= traffic.ack.sentAt ? traffic.ack : traffic.sos);
+      const observed = playback ? progress : samplePacket(packet, minute);
+      if (observed.stage === "forwarding") {
+        const radio = radios[packet.hops[observed.hop].radio];
+        return `${playback ? "Replay" : packet.id} · Hop ${observed.hop + 1}/${packet.hops.length} · ${radio}`;
+      }
+      if (observed.stage === "delivered") {
+        const receipt = packet.kind === "ack" ? "Command acknowledged your SOS." : "Command received your SOS.";
+        return `${packet.id} · ${receipt}`;
+      }
+      if (observed.stage === "queued") return `${packet.id} · Queued on this phone.`;
+      return `${packet.id} · Ready to send.`;
+    }
+
+    function sync(nextScenario, snapshot, person, mesh) {
+      const id = person?.id ?? null;
+      if (scenario !== nextScenario || id !== selectedId) {
+        clear();
+        scenario = nextScenario;
+        selectedId = id;
+        traffic = trafficFor(scenario, person);
+        if (kind === "ack" && !traffic?.ack) kind = "sos";
+        kindControl.value = kind;
+        kindControl.options[1].disabled = !traffic?.ack;
+        longest.disabled = scenario.initialMesh.maxHops === 0;
+        write("packet-tech-note", `${modes[scenario.config.network].description} The reply retraces the starting SOS route.`);
+      }
+      if (lastMesh !== mesh) {
+        lastMesh = mesh;
+        write("mesh-traffic-stats",
+          `${modes[scenario.config.network].label} · ${mesh.connected}/${mesh.people} phones in reach · ${mesh.edgeCount} available links`);
+      }
+      const message = activeMessage();
+      if (message !== shown) renderMessage(message);
+      const progress = samplePacket(message, playback?.minute ?? snapshot.minute);
+      renderStages(progress);
+      const status = labelFor(message, progress);
+      write("packet-status", status);
+      write("packet-when", timing(message, progress));
+      write("requester-packet-text", phoneMessage(message, progress, snapshot.minute));
+
+      const canPlay = Boolean(message?.hops.length);
+      play.disabled = !canPlay;
+      step.disabled = !canPlay || Boolean(playback && progress.stage === "delivered");
+      fieldButton.disabled = !playback && !traffic?.sos.hops.length;
+      write("mesh-packet-button", playback ? "Close trace" : "Trace SOS");
+      let action = "Play hops";
+      if (playback) {
+        if (playback.playing) action = "Pause hops";
+        else action = progress.stage === "delivered" ? "Replay hops" : "Resume hops";
+      }
+      write("packet-play", action);
+      close.hidden = !playback;
+      hud.hidden = !message || (!playback && progress.stage !== "forwarding");
+      if (!hud.hidden) {
+        const hop = message.hops[progress.hop];
+        write("packet-hud-title", playback ? `Replay · ${message.id}` : message.id);
+        write("packet-hud-detail", hop ? `${status} · ${hop.from.label} → ${hop.to.label} · ${radios[hop.radio]}` : status);
+      }
+      return hud.hidden ? null : { message, progress, replay: Boolean(playback) };
+    }
+
+    function tick(stamp) {
+      if (!playback?.playing) return;
+      const seconds = Math.min(.15, (stamp - (previousStamp ?? stamp)) / 1000);
+      previousStamp = stamp;
+      const message = activeMessage();
+      const rate = (message.arrivedAt - message.sentAt) / (message.hops.length * .8);
+      playback.minute = Math.min(message.arrivedAt, playback.minute + seconds * rate);
+      if (playback.minute >= message.arrivedAt) pause();
+      if (!playback.playing || stamp - lastDraw >= 28) {
+        lastDraw = stamp;
+        redraw();
+      }
+      if (playback?.playing) frame = requestAnimationFrame(tick);
+    }
+
+    function begin(message) {
+      if (!message?.hops.length) return false;
+      prepare();
+      playback = { minute: message.sentAt, playing: false };
+      return true;
+    }
+
+    function start() {
+      const message = activeMessage();
+      if (!playback || playback.minute >= message.arrivedAt) {
+        if (!begin(message)) return;
+      }
+      playback.playing = true;
+      redraw();
+      frame = requestAnimationFrame(tick);
+    }
+
+    function startSOS() {
+      clear();
+      kind = "sos";
+      kindControl.value = kind;
+      start();
+    }
+
+    kindControl.addEventListener("change", () => {
+      clear();
+      kind = kindControl.value;
+      redraw();
+    });
+    play.addEventListener("click", () => {
+      if (playback?.playing) {
+        pause();
+        redraw();
+      } else start();
+    });
+    step.addEventListener("click", () => {
+      const message = activeMessage();
+      if (!playback && !begin(message)) return;
+      pause();
+      const hop = samplePacket(message, playback.minute).hop;
+      if (hop >= 0 && hop < message.hops.length) playback.minute = message.hops[hop].arriveAt;
+      redraw();
+    });
+    close.addEventListener("click", () => {
+      clear();
+      redraw();
+    });
+    fieldButton.addEventListener("click", () => {
+      if (playback) {
+        clear();
+        redraw();
+      } else startSOS();
+    });
+    longest.addEventListener("click", () => {
+      const best = scenario.people.find((person) =>
+        scenario.initialMesh.routes.get(`p${person.id}`)?.hops === scenario.initialMesh.maxHops);
+      if (!best) return;
+      followPerson(best.id);
+      startSOS();
+    });
+    return { sync, clear };
+  }
+
+  root.RelayAidNetworkPanel = { create };
+})(globalThis);
+
+((root) => {
+  "use strict";
+
+  const path = ["Sender", "Relay 1", "Relay 2", "Relay 3", "Gateway"];
+  const packetBytes = 64;
+  const forwardInterval = 260;
+  const clock = () => performance.timeOrigin + performance.now();
+  const decimal = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
+  const byId = (id) => document.getElementById(id);
+
+  function create() {
+    const button = byId("live-send");
+    const nodes = [...byId("live-chain").children];
+    const table = byId("live-rows");
+    const state = byId("live-state");
+    const summary = byId("live-summary");
+    let current = null;
+    let sequence = 0;
+
+    function setStatus(status, label, detail) {
+      state.dataset.state = status;
+      state.textContent = label;
+      summary.textContent = detail;
+    }
+
+    function cleanup(run) {
+      clearTimeout(run.timeout);
+      for (const worker of run.workers) worker.terminate();
+      for (const channel of run.channels) {
+        channel.port1.close();
+        channel.port2.close();
+      }
+      if (run.blobUrl) URL.revokeObjectURL(run.blobUrl);
+      current = null;
+      button.disabled = false;
+    }
+
+    function nodeStates(last, delivered = false) {
+      for (const [index, node] of nodes.entries()) {
+        node.dataset.state = index < last ? "passed" :
+          index === last ? (delivered ? "received" : "current") : "idle";
+      }
+    }
+
+    function render(run) {
+      const records = [...run.receipts.values()].sort((a, b) => a.hop - b.hop);
+      const last = records.at(-1);
+      if (!last) return;
+      const delivered = records.length === path.length - 1;
+      const elapsed = Math.max(0, last.receivedAt - run.startedAt);
+      nodeStates(last.hop, delivered);
+      const rows = records.map((record) => {
+        const row = document.createElement("tr");
+        const number = document.createElement("th");
+        number.scope = "row";
+        number.textContent = record.hop;
+        row.append(number);
+        for (const value of [
+          `${path[record.hop - 1]} → ${path[record.hop]}`,
+          `${decimal.format(Math.max(0, record.receivedAt - record.sentAt))} ms`,
+          `${decimal.format(Math.max(0, record.receivedAt - run.startedAt))} ms`
+        ]) {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.append(cell);
+        }
+        return row;
+      });
+      table.replaceChildren(...rows);
+      setStatus(delivered ? "delivered" : "moving", delivered ? "Delivered" : `Hop ${last.hop} observed`,
+        `${run.id} · ${last.bytes} bytes · ${records.length}/${path.length - 1} hops observed · ${decimal.format(elapsed)} ms elapsed`);
+      if (delivered) cleanup(run);
+    }
+
+    function fail(run) {
+      if (current !== run) return;
+      cleanup(run);
+      setStatus("failed", "Relay test stopped", "The browser relay workers did not finish. You can send a new test packet.");
+    }
+
+    function receive(run, hop, report) {
+      if (current !== run || report.hop !== hop) return;
+      if (report.type === "ready") {
+        if (run.startedAt !== undefined) return;
+        run.ready.add(hop);
+        if (run.ready.size !== run.channels.length) return;
+        const bytes = new Uint8Array(packetBytes).fill(0x2a).buffer;
+        run.startedAt = clock();
+        nodeStates(0);
+        run.channels[0].port1.postMessage({ id: run.id, bytes, sentAt: run.startedAt }, [bytes]);
+        setStatus("moving", "Sent", `${run.id} · ${packetBytes} bytes · Waiting for the first receipt`);
+        return;
+      }
+      if (report.type !== "hop" || report.id !== run.id || report.bytes !== packetBytes ||
+          !Number.isFinite(report.sentAt) || !Number.isFinite(report.receivedAt) || run.startedAt === undefined) return;
+      run.receipts.set(hop, report);
+      render(run);
+    }
+
+    function start() {
+      if (current) return;
+      const inline = byId("live-worker-source");
+      const run = {
+        id: `TEST-${String(++sequence).padStart(3, "0")}`, workers: [], channels: [],
+        ready: new Set(), receipts: new Map()
+      };
+      current = run;
+      button.disabled = true;
+      nodeStates(-1);
+      table.replaceChildren();
+      setStatus("moving", "Connecting", "Starting three relay workers and a gateway worker.");
+      run.timeout = setTimeout(() => fail(run), 12000);
+      try {
+        if (inline) run.blobUrl = URL.createObjectURL(new Blob([inline.textContent], { type: "text/javascript" }));
+        const workerSource = run.blobUrl ?? "./live-relay-worker.js";
+        run.channels = Array.from({ length: path.length - 1 }, () => new MessageChannel());
+        for (const [index, channel] of run.channels.entries()) {
+          const hop = index + 1;
+          const worker = new Worker(workerSource);
+          run.workers.push(worker);
+          worker.addEventListener("message", ({ data }) => receive(run, hop, data));
+          worker.addEventListener("error", (event) => {
+            event.preventDefault();
+            fail(run);
+          });
+          const input = channel.port2;
+          const output = run.channels[index + 1]?.port1 ?? null;
+          worker.postMessage({ hop, input, output, forwardInterval }, output ? [input, output] : [input]);
+        }
+      } catch {
+        fail(run);
+      }
+    }
+
+    function stop() {
+      if (!current) return;
+      cleanup(current);
+      setStatus("idle", "Test stopped", "Send a new packet to measure its handoffs.");
+    }
+
+    if (typeof Worker === "function" && typeof MessageChannel === "function") button.addEventListener("click", start);
+    else {
+      button.disabled = true;
+      setStatus("failed", "Browser workers unavailable", "Use a browser with worker support to run the live relay test.");
+    }
+    return { stop };
+  }
+
+  root.RelayAidLiveRelay = { create };
+})(globalThis);
+
+(() => {
+  "use strict";
+
+  const { urgency, assets, cases, createScenario, validateConfig, planExercise, sampleExercise, sectorOf } = globalThis.RelayAidSimulation;
+  const { modes, radios, buildMesh, trace } = globalThis.RelayAidMesh;
+  const { stageAt, recommendRelay, responseTargets, rescueTimer, remainingDistance } = globalThis.RelayAidOperations;
+  const byId = (id) => document.getElementById(id);
+  const form = byId("scenario-form");
+  const inputs = [...form.querySelectorAll("input, select")];
+  const countInputs = Object.keys(urgency).map((key) => [key, byId(`count-${key}`)]);
+  const run = byId("run-simulation");
+  const pause = byId("pause-button");
+  const reset = byId("reset-button");
+  const timeline = byId("timeline");
+  const requesterSelect = byId("person-select");
+  const rescuerSelect = byId("team-select");
+  const canvas = byId("main-map");
+  const mainMap = globalThis.RelayAidExerciseMap.create(canvas);
+  const requesterMap = globalThis.RelayAidExerciseMap.create(byId("requester-map"));
+  const rescuerMap = globalThis.RelayAidExerciseMap.create(byId("rescuer-map"));
+  const networkPanel = globalThis.RelayAidNetworkPanel.create({
+    redraw: render,
+    prepare() {
+      setZoom(0, false);
+      if (phase === "running") transition("paused");
+    },
+    followPerson: selectPerson
+  });
+  const liveRelay = globalThis.RelayAidLiveRelay.create();
+  const dataSource = byId("data-source");
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const numberFormat = new Intl.NumberFormat(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const distanceFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
+  const phaseLabels = { ready: "Ready to run", running: "Simulation running", paused: "Paused", complete: "Exercise complete" };
+  const requesterLabels = {
+    waiting: "Awaiting dispatch", assigned: "Help is on the way", contact: "Team has arrived",
+    evacuating: "Going to shelter", safe: "At the shelter"
+  };
+  const timerLabels = { waiting: "Time since SOS", contact: "Help arrives in", shelter: "Shelter ETA", complete: "Total rescue time" };
+  const rescuerLabels = {
+    ready: "Available", mobilizing: "Preparing to depart", responding: "Heading to person",
+    pickup: "Person reached", evacuating: "Evacuating", holding: "Waiting for clearance"
+  };
+  const pickupNotes = {
+    ground: "The crew is preparing the person for transport.",
+    boat: "The crew is transferring the person aboard.",
+    helicopter: "The crew is completing the hoist.",
+    crane: "The crew is clearing heavy debris for extraction.",
+    technical: "The crew is securing access for extraction."
+  };
+  const zoomSteps = [1, 1.35, 1.8, 2.4, 3.1];
+  const layers = { showMesh: true, showRoutes: true, zoom: 1 };
+  let scenario;
+  let plans;
+  let plan;
+  let startingPlan;
+  let configKey;
+  let layoutKey;
+  let valid = false;
+  let phase = "ready";
+  let elapsed = 0;
+  let teamId = 1;
+  let pinnedPersonId = 0;
+  let zoomIndex = 0;
+  let frame;
+  let lastStamp;
+  let lastDraw = 0;
+  let meshBucket = -1;
+  let meshSnapshot;
+  let activityKey = "";
+  let relaySuggestion = null;
+  let showRelay = false;
+  let replayUntil = null;
+
+  function write(id, value) {
+    const target = byId(id);
+    if (target.textContent !== value) target.textContent = value;
+  }
+
+  function minutes(value) {
+    return `${numberFormat.format(value)} min`;
+  }
+
+  function distance(value) {
+    return value < 1000 ? `${Math.round(value / 10) * 10} m` : `${distanceFormat.format(value / 1000)} km`;
+  }
+
+  function position(point) {
+    return point.x === scenario.shelter.x && point.y === scenario.shelter.y ? "Command shelter" : sectorOf(point);
+  }
+
+  function unitName(team) {
+    return `${assets[team.asset].short} ${team.id}`;
+  }
+
+  function updateControls() {
+    const locked = phase === "running" || phase === "paused";
+    if (byId("exercise-phase").dataset.phase !== phase) byId("exercise-phase").dataset.phase = phase;
+    write("phase-text", phaseLabels[phase]);
+    write("run-label", phase === "complete" ? "Run again" : "Run simulation");
+    write("pause-button", phase === "paused" ? "Resume" : "Pause");
+    for (const input of inputs) input.disabled = locked;
+    byId("max-density").disabled = locked;
+    run.disabled = !valid || locked;
+    pause.disabled = !locked;
+    reset.disabled = phase === "ready";
+    timeline.disabled = !valid;
+  }
+
+  function showComparison() {
+    const priority = plans.priority.metrics;
+    const arrival = plans.arrival.metrics;
+    const max = Math.max(priority.weightedContact, arrival.weightedContact) * 1.08;
+    byId("ai-meter").max = max;
+    byId("ai-meter").value = priority.weightedContact;
+    byId("arrival-meter").max = max;
+    byId("arrival-meter").value = arrival.weightedContact;
+    write("ai-time", minutes(priority.weightedContact));
+    write("arrival-time", minutes(arrival.weightedContact));
+    const difference = (1 - priority.weightedContact / arrival.weightedContact) * 100;
+    let trend = "same";
+    let delta = "Same time to contact";
+    if (Math.abs(difference) >= .05) {
+      trend = difference > 0 ? "faster" : "slower";
+      const wait = difference > 0 ? "shorter wait" : "longer wait";
+      delta = `Adaptive AI · ${numberFormat.format(Math.abs(difference))}% ${wait}`;
+    }
+    byId("outcome-delta").parentElement.dataset.trend = trend;
+    write("outcome-delta", delta);
+    const critical = priority.redContact === null
+      ? "No critical cases in this scenario."
+      : `Critical average · ${minutes(priority.redContact)} Adaptive AI · ${minutes(arrival.redContact)} conventional.`;
+    write("outcome-detail", critical);
+    byId("critical-score").hidden = priority.criticalTotal === 0;
+    write("critical-target", `Within ${responseTargets.red} simulated minutes of SOS.`);
+    write("ai-on-target", `${priority.criticalOnTarget} of ${priority.criticalTotal}`);
+    write("arrival-on-target", `${arrival.criticalOnTarget} of ${arrival.criticalTotal}`);
+    const adaptation = plans.priority.adjustments;
+    const changes = scenario.disruption
+      ? `AI made ${adaptation.reroutes} ${adaptation.reroutes === 1 ? "detour" : "detours"} and ${adaptation.holds} ${adaptation.holds === 1 ? "hold" : "holds"}.`
+      : "";
+    write("outcome-adjustments", changes);
+  }
+
+  function updateSelectors() {
+    requesterSelect.replaceChildren(new Option("Follow dispatch", "0"), ...scenario.people.map((person) =>
+      new Option(`Person ${person.id} · ${urgency[person.priority].label}`, String(person.id))));
+    rescuerSelect.replaceChildren(...scenario.teams.map((team) =>
+      new Option(`Team ${team.id} · ${assets[team.asset].short}`, String(team.id))));
+    requesterSelect.value = String(pinnedPersonId);
+    rescuerSelect.value = String(teamId);
+  }
+
+  function showFleet() {
+    const count = new Map();
+    for (const { asset } of scenario.teams) count.set(asset, (count.get(asset) ?? 0) + 1);
+    byId("fleet-list").replaceChildren(...[...count].map(([asset, size]) => {
+      const item = document.createElement("li");
+      item.dataset.asset = asset;
+      const label = size === 1 ? assets[asset].label.toLowerCase() : assets[asset].plural;
+      item.textContent = `${size} ${label}`;
+      return item;
+    }));
+  }
+
+  function configuration() {
+    const terrain = byId("terrain").value;
+    const network = byId("network").value;
+    const drill = byId("disruption-drill").checked;
+    const teams = byId("team-count").valueAsNumber;
+    const counts = Object.fromEntries(countInputs.map(([key, input]) => [key, input.valueAsNumber]));
+    const config = { terrain, network, drill, teams, counts };
+    const error = byId("scenario-error");
+    let total;
+    try {
+      total = validateConfig(config);
+    } catch (problem) {
+      valid = false;
+      error.hidden = false;
+      write("scenario-error", problem.message);
+      write("scenario-size", "Adjust the setup to continue.");
+      updateControls();
+      return false;
+    }
+    valid = true;
+    error.hidden = true;
+    write("scenario-error", "");
+    write("scenario-size", `${total} ${total === 1 ? "person" : "people"} · ${teams} rescue ${teams === 1 ? "team" : "teams"}`);
+    const key = JSON.stringify(config);
+    if (key !== configKey) {
+      scenario = createScenario(config);
+      plans = { priority: planExercise(scenario), arrival: planExercise(scenario, "arrival") };
+      startingPlan = scenario.disruption ? planExercise({ ...scenario, disruption: null }) : plans.priority;
+      relaySuggestion = null;
+      showRelay = false;
+      updateRelayAdvice();
+      activityKey = "";
+      configKey = key;
+      const layout = JSON.stringify([terrain, teams, counts]);
+      if (layout !== layoutKey) {
+        layoutKey = layout;
+        teamId = 1;
+        pinnedPersonId = 0;
+        setZoom(0, false);
+        updateSelectors();
+        showFleet();
+      }
+      write("scenario-terrain", scenario.terrain.description);
+      write("map-terrain", scenario.terrain.label);
+      write("network-explainer", `${modes[network].description} Grid spacing is 125 synthetic meters. Buildings and ridges weaken links. The planner uses the starting network for SOS intake. The map updates connections as teams and people move.`);
+      showComparison();
+    }
+    plan = plans[byId("strategy").value];
+    if (pinnedPersonId) {
+      teamId = plan.byPerson.get(pinnedPersonId).teamId;
+      rescuerSelect.value = String(teamId);
+    }
+    return true;
+  }
+
+  function meshAt(snapshot, ready) {
+    if (ready || snapshot.minute === 0) return scenario.initialMesh;
+    const bucket = Math.floor(snapshot.minute / Math.max(.6, plan.finishAt / 145));
+    if (meshBucket !== bucket) {
+      meshSnapshot = buildMesh(scenario.board, snapshot.people, snapshot.teams, scenario.config.network);
+      meshBucket = bucket;
+    }
+    return meshSnapshot;
+  }
+
+  function showRequesterTimer(person, onHold) {
+    const estimate = rescueTimer(person, elapsed);
+    const clock = byId("requester-clock");
+    const time = byId("requester-clock-value");
+    clock.dataset.mode = estimate?.mode ?? "idle";
+    clock.dataset.hold = onHold;
+    write("requester-clock-label", estimate ? timerLabels[estimate.mode] : "Rescue timer");
+    if (!estimate) {
+      write("requester-clock-value", "Pending");
+      time.removeAttribute("datetime");
+      time.setAttribute("aria-label", "Select a person to start tracking time");
+      time.dataset.long = "false";
+      return;
+    }
+    const { seconds } = estimate;
+    const duration = `PT${seconds}S`;
+    if (time.getAttribute("datetime") === duration && time.textContent !== "Pending") return;
+    const hours = Math.floor(seconds / 3600);
+    const mins = Math.floor(seconds / 60) % 60;
+    const secs = seconds % 60;
+    const parts = hours ? [hours, mins, secs] : [mins, secs];
+    const described = [[hours, "hour"], [mins, "minute"], [secs, "second"]]
+      .filter(([amount]) => amount > 0)
+      .map(([amount, unit]) => `${amount} ${unit}${amount === 1 ? "" : "s"}`).join(" ");
+    write("requester-clock-value", parts.map((value) => String(value).padStart(2, "0")).join(":"));
+    time.dataset.long = Boolean(hours);
+    time.setAttribute("datetime", duration);
+    time.setAttribute("aria-label", described || "0 seconds");
+  }
+
+  function requesterPhone(person, counterpart, tracePath, ready) {
+    const status = ready ? "waiting" : person?.status;
+    byId("requester-status").dataset.priority = person?.priority ?? "none";
+    byId("requester-status").dataset.safe = status === "safe";
+    write("requester-radio", modes[scenario.config.network].label);
+    write("requester-priority", person ? `${urgency[person.priority].label} · ${cases[person.kind].label}` : "Person in need");
+    const onHold = counterpart?.status === "holding";
+    const holder = onHold ? (counterpart.leg === "return" ? "Waiting with the crew" : "Rescue team delayed") : null;
+    write("requester-state", holder ?? (person ? requesterLabels[status] : "No assigned person"));
+    showRequesterTimer(person, onHold);
+    write("requester-position", person ? position(person.position) : "—");
+    if (counterpart) {
+      write("requester-other-label", `${unitName(counterpart)} location`);
+      write("requester-other", position(counterpart.position));
+    } else if (status === "safe") {
+      write("requester-other-label", "Evacuated by");
+      write("requester-other", unitName({ id: person.job.teamId, asset: person.job.asset }));
+    } else {
+      write("requester-other-label", "Rescue team");
+      write("requester-other", person ? "Awaiting dispatch" : "—");
+    }
+    let waiting = "The coordinator has this request in the queue.";
+    if (person && elapsed < person.receivedAt) {
+      if (person.source === "sweep") waiting = "A simulated sweep will report this location.";
+      else waiting = ready ? "Ready to send an SOS through the mesh." : "SOS is traveling to command.";
+    }
+    const notes = {
+      waiting,
+      assigned: "Follow the assigned crew’s position on the map.",
+      contact: "You and the rescue crew are at the pickup point.",
+      evacuating: "You’re traveling with the rescue crew.",
+      safe: "Your evacuation is complete."
+    };
+    const note = onHold ? `The crew is waiting for clearance. ${scenario.disruption.title}.` : notes[status];
+    write("requester-note", person ? note : "Select a person to track a different request.");
+    let signal = "—";
+    if (person) {
+      if (status === "safe") signal = "Case closed at the shelter";
+      else if (tracePath) signal = `${tracePath.hops} ${tracePath.hops === 1 ? "hop" : "hops"} to command`;
+      else if (elapsed >= person.receivedAt && person.source === "sweep") signal = "Location reported by sweep";
+      else if (elapsed >= person.receivedAt) signal = "SOS received · outside current relay reach";
+      else signal = "Outside relay reach";
+    }
+    write("requester-signal", signal);
+  }
+
+  function showCrewMission(team, counterpart, route, status) {
+    const actions = {
+      ready: phase === "complete" ? "Stand down" : "Stand by for dispatch",
+      mobilizing: "Prepare for departure",
+      responding: counterpart ? `Reach Person ${counterpart.id}` : "Travel to pickup",
+      pickup: "Prepare for evacuation",
+      evacuating: "Deliver to command shelter",
+      holding: "Hold this position"
+    };
+    write("rescuer-action", actions[status]);
+    const panel = byId("rescuer-route");
+    panel.hidden = !route || status === "pickup";
+    if (panel.hidden) return;
+    const legStart = team.leg === "return" ? team.job.leaveAt : team.job.departAt;
+    const left = remainingDistance(route, elapsed - legStart);
+    write("rescuer-remaining", `${distance(left)} remaining`);
+    byId("rescuer-progress").value = route.distance
+      ? Math.round(1000 * (1 - left / route.distance))
+      : 1000;
+  }
+
+  function rescuerPhone(team, counterpart, ready) {
+    const status = ready ? "ready" : team.status;
+    byId("rescuer-status").dataset.priority = counterpart?.priority ?? "none";
+    write("rescuer-asset", assets[team.asset].label);
+    write("rescuer-priority", counterpart ? `${urgency[counterpart.priority].label} · ${cases[counterpart.kind].label}` : "Rescue assignment");
+    write("rescuer-state", rescuerLabels[status]);
+    write("rescuer-position", position(team.position));
+    write("rescuer-other-label", counterpart ? `Person ${counterpart.id} location` : "Assigned person");
+    write("rescuer-other", counterpart ? position(counterpart.position) : "No assignment");
+    write("rescuer-assignment-note", counterpart
+      ? `Command → ${unitName(team)} · P${counterpart.id} · ${urgency[counterpart.priority].label} · Pickup ${sectorOf(counterpart.location)}`
+      : "Waiting for command.");
+    const notes = {
+      ready: phase === "complete" ? "All cases reached the command shelter." : "Waiting for the next dispatch.",
+      mobilizing: "The unit is preparing its equipment.",
+      responding: counterpart ? `Pickup at ${position(counterpart.position)}.` : "",
+      pickup: pickupNotes[team.asset],
+      evacuating: "Return to the command shelter with the person.",
+      holding: `${scenario.disruption?.title ?? "Hold in progress"}.`
+    };
+    write("rescuer-note", notes[status]);
+    const route = !ready && team.job ? (team.leg === "return" ? team.job.toShelter : team.job.toPerson) : null;
+    const leg = team.leg === "return" ? "To shelter" : "Outbound";
+    if (status === "holding") write("rescuer-signal", `Clearance in ${minutes(route.adjustment.until - elapsed)}`);
+    else write("rescuer-signal", route ? `${leg} · ${distance(route.distance)}` : assets[team.asset].label);
+    showCrewMission(team, counterpart, route, status);
+  }
+
+  function updateInspection(person, team, dispatch, tracePath, ready) {
+    write("case-detail", person ? `P${person.id} · ${urgency[person.priority].label} · ${cases[person.kind].label}` : "Selected dispatch");
+    let dispatchLine = `${unitName(team)} is available at ${position(team.position)}.`;
+    if (phase === "complete") dispatchLine = "Everyone reached the command shelter.";
+    else if (person?.status === "safe") dispatchLine = `P${person.id} reached the shelter at ${minutes(person.job.safeAt)}.`;
+    else if (!ready && person?.status === "waiting") {
+      const assigned = unitName({ id: person.job.teamId, asset: person.job.asset });
+      dispatchLine = `Scheduled with ${assigned} at ${minutes(person.job.startAt)}.`;
+    }
+    else if (dispatch) {
+      const selectedUnit = unitName({ id: dispatch.teamId, asset: dispatch.asset });
+      const pair = `${selectedUnit} to P${dispatch.personId}`;
+      if (ready) dispatchLine = `Planned · ${pair} · ${distance(dispatch.toPerson.distance)}`;
+      else if (team.status === "mobilizing") dispatchLine = `${pair} · preparing to depart`;
+      else if (team.status === "holding") dispatchLine = `${pair} · waiting for clearance`;
+      else if (team.status === "responding") dispatchLine = `${pair} · contact in ${minutes(dispatch.contactAt - elapsed)}`;
+      else if (team.status === "pickup") dispatchLine = `${pair} · at pickup`;
+      else dispatchLine = `${pair} · shelter in ${minutes(dispatch.safeAt - elapsed)}`;
+    }
+    write("dispatch-line", dispatchLine);
+    if (tracePath) {
+      const kinds = [...new Set(tracePath.links.map((link) => radios[link.radio].label))].join(" / ");
+      write("mesh-detail", `SOS relay path · ${tracePath.hops} ${tracePath.hops === 1 ? "hop" : "hops"} · ${kinds} · ${distance(tracePath.distance)}`);
+      write("mesh-path", tracePath.nodes.map((node) => node.label).join(" → "));
+    } else {
+      write("mesh-detail", "SOS relay path");
+      const explanation = person?.status === "safe" ? "Case closed at shelter" :
+        (person ? "Outside current relay reach" : "Select a person to inspect their signal");
+      write("mesh-path", explanation);
+    }
+  }
+
+  function setFieldReport() {
+    const { disruption } = scenario;
+    const visible = disruption && disruption.at <= plan.finishAt;
+    const report = byId("field-report");
+    report.hidden = !visible;
+    byId("jump-event").hidden = !visible;
+    if (!visible) return;
+    const stage = stageAt(disruption, elapsed);
+    if (report.dataset.stage !== stage) report.dataset.stage = stage;
+    if (stage === "scheduled") {
+      write("field-event-title", `Disruption scheduled at ${minutes(disruption.at)}`);
+      write("field-event-note", `${disruption.title} · ${sectorOf(disruption.mark)}`);
+    } else if (stage === "active") {
+      write("field-event-title", disruption.title);
+      write("field-event-note", disruption.report);
+    } else {
+      write("field-event-title", disruption.clearTitle);
+      write("field-event-note", `Clearance recorded at ${minutes(disruption.until)}.`);
+    }
+    const change = plan.events.find((event) => event.kind === "reroute" || event.kind === "hold");
+    write("jump-event", change ? (change.kind === "reroute" ? "Replay first reroute" : "Replay first hold") : "Replay disruption");
+  }
+
+  function forecastTime(at, ready) {
+    const description = ready || at > elapsed ? "Est." : "At";
+    return `${description} ${minutes(at)}`;
+  }
+
+  function showForecast(person, counterpart, ready) {
+    const status = ready ? "waiting" : (person?.status ?? "waiting");
+    const indicator = byId("forecast-status");
+    if (indicator.dataset.status !== status) indicator.dataset.status = status;
+    const display = counterpart?.status === "holding" ? "Waiting for clearance" : requesterLabels[status];
+    write("forecast-status", person ? display : "Choose a case");
+    const adjustment = byId("forecast-adjustment");
+    if (!person) {
+      write("forecast-case", "Use a map marker or the phone picker to choose a case.");
+      for (const key of ["forecast-intake", "forecast-contact", "forecast-shelter"]) write(key, "Pending");
+      write("forecast-reason", "");
+      adjustment.hidden = true;
+      return;
+    }
+    const { job } = person;
+    const selectedUnit = unitName({ id: job.teamId, asset: job.asset });
+    write("forecast-case", `P${person.id} · ${urgency[person.priority].label} · ${cases[person.kind].label}`);
+    write("forecast-intake", `${person.source === "sweep" ? "Field sweep" : "Mesh"} · ${forecastTime(person.receivedAt, ready)}`);
+    write("forecast-contact", forecastTime(job.contactAt, ready));
+    write("forecast-shelter", forecastTime(job.safeAt, ready));
+    const unitCount = `${job.eligibleUnits} compatible ${job.eligibleUnits === 1 ? "unit" : "units"}`;
+    const reason = plan.strategy === "priority" ? `${selectedUnit} selected from ${unitCount}.` : `${selectedUnit} assigned in arrival order.`;
+    const target = responseTargets[person.priority];
+    const difference = job.contactAt - job.targetAt;
+    const timing = difference > 0 ? `${minutes(difference)} past target` : "within target";
+    write("forecast-reason", `${reason} First contact ${timing} (${target} min from SOS).`);
+
+    const change = [job.toPerson.adjustment, job.toShelter.adjustment]
+      .filter((entry) => entry && elapsed >= entry.at).at(-1);
+    const earlier = startingPlan.byPerson.get(person.id);
+    const revised = plan.strategy === "priority" && scenario.disruption &&
+      elapsed >= scenario.disruption.at && job.startAt >= scenario.disruption.at && earlier.teamId !== job.teamId;
+    adjustment.hidden = !change && !revised;
+    if (change?.kind === "reroute") {
+      write("forecast-adjustment", `Detour avoided ${minutes(change.saved)} of waiting at the blocked route.`);
+    } else if (change?.kind === "hold") {
+      write("forecast-adjustment", `Unit paused at ${sectorOf(change.point)} until ${minutes(change.until)}.`);
+    } else if (revised) {
+      const expected = unitName({ id: earlier.teamId, asset: earlier.asset });
+      write("forecast-adjustment", `Assignment updated from ${expected} to ${selectedUnit} after the disruption.`);
+    }
+  }
+
+  const operationalKinds = new Set(["hazard", "clear", "reroute", "hold"]);
+
+  function showActivity(person) {
+    const list = byId("activity-list");
+    if (phase === "running" && list.contains(document.activeElement)) return;
+    const filter = byId("activity-filter").value;
+    const recent = [];
+    for (let i = plan.events.length - 1; i >= 0 && recent.length < 5; i -= 1) {
+      const event = plan.events[i];
+      if (event.at > elapsed) continue;
+      const matches = filter === "all" || (filter === "operations" && operationalKinds.has(event.kind)) ||
+        (filter === "case" && person?.id === event.personId);
+      if (matches) recent.push(event);
+    }
+    const key = `${plan.strategy}:${filter}:${person?.id ?? 0}:${recent.map((event) => event.id).join(",")}`;
+    if (activityKey === key) return;
+    activityKey = key;
+    if (!recent.length) {
+      const item = document.createElement("li");
+      item.className = "activity-empty";
+      item.textContent = filter === "operations" && scenario.disruption
+        ? `First disruption at ${minutes(scenario.disruption.at)}. Run or inspect the exercise to review its effects.`
+        : "Updates appear as the exercise progresses.";
+      list.replaceChildren(item);
+      return;
+    }
+    const rows = recent.map((event, index) => {
+      const item = document.createElement("li");
+      const button = document.createElement("button");
+      const time = document.createElement("span");
+      const title = document.createElement("span");
+      button.type = "button";
+      button.className = "activity-event";
+      button.dataset.eventId = event.id;
+      button.dataset.kind = event.kind;
+      if (index === 0 && phase === "running" && operationalKinds.has(event.kind)) button.dataset.animate = "true";
+      time.className = "activity-time";
+      time.textContent = minutes(event.at);
+      title.textContent = event.title;
+      button.append(time, title);
+      if (event.note) {
+        const note = document.createElement("small");
+        note.textContent = event.note;
+        button.append(note);
+      }
+      item.append(button);
+      return item;
+    });
+    list.replaceChildren(...rows);
+  }
+
+  function seekEvent(event) {
+    if (!event) return;
+    networkPanel.clear();
+    if (event.personId) selectPerson(event.personId, false);
+    else setZoom(0, false);
+    elapsed = event.at;
+    transition(elapsed >= plan.finishAt ? "complete" : "paused");
+  }
+
+  function replayEvent(event) {
+    if (!event) return;
+    if (event.personId) selectPerson(event.personId, false);
+    setZoom(0, false);
+    const span = animationSpan();
+    elapsed = Math.max(0, event.at - span * .65);
+    const focusUntil = event.personId ? plan.byPerson.get(event.personId).safeAt : plan.finishAt;
+    const stop = event.at < focusUntil ? Math.min(event.at + span * .82, (focusUntil + event.at) / 2) :
+      Math.min(plan.finishAt, event.at + span * .82);
+    transition("running", stop);
+  }
+
+  function updateRelayAdvice() {
+    if (!relaySuggestion) {
+      write("relay-advice", "Compare candidate sites for one additional relay on the starting map.");
+      write("relay-advisor-button", "Find relay site");
+      return;
+    }
+    const { site, connected, delay, before, tested } = relaySuggestion;
+    if (!site) {
+      write("relay-advice", `The starting mesh performed best across ${tested} tested sites.`);
+      write("relay-advisor-button", "Recheck sites");
+      return;
+    }
+    const effect = connected > before.connected
+      ? `Starting coverage rises from ${before.connected} to ${connected} phones.`
+      : `Average delivery improves by ${numberFormat.format((before.delay - delay) * 60)} simulated seconds.`;
+    write("relay-advice", `${sectorOf(site)} is the best of ${tested} tested sites. ${effect}`);
+    write("relay-advisor-button", showRelay ? "Hide relay preview" : "Show relay site");
+  }
+
+  function motionEvents(watchId, window) {
+    const recent = [];
+    for (let i = plan.events.length - 1; i >= 0 && recent.length < 12; i -= 1) {
+      const event = plan.events[i];
+      if (event.at > elapsed) continue;
+      if (event.at < elapsed - window) break;
+      if (operationalKinds.has(event.kind) || event.kind === "contact" || event.kind === "shelter" ||
+          event.kind === "intake" && event.personId === watchId) {
+        recent.push({ ...event, age: (elapsed - event.at) / window });
+      }
+    }
+    return recent;
+  }
+
+  function render() {
+    if (!scenario || !plan) return;
+    const ready = phase === "ready";
+    const snapshot = sampleExercise(scenario, plan, elapsed, reducedMotion.matches);
+    const mesh = meshAt(snapshot, ready);
+    const team = snapshot.teams[teamId - 1];
+    const itinerary = plan.itineraries.get(teamId);
+    const latest = itinerary.findLast((job) => job.safeAt <= elapsed);
+    const followedId = pinnedPersonId || team.job?.personId || latest?.personId || itinerary[0]?.personId;
+    const person = snapshot.people[followedId - 1];
+    const forTeam = !ready && team.job ? snapshot.people[team.job.personId - 1] : null;
+    const forPerson = ready || !person || person.status === "safe"
+      ? null
+      : snapshot.teams.find((entry) => entry.job?.personId === person.id);
+    const selectedTrace = person?.status !== "safe" && person ? trace(mesh, `p${person.id}`) : null;
+    const safe = snapshot.people.filter((entry) => entry.status === "safe").length;
+    const awaiting = snapshot.people.filter((entry) => entry.status === "waiting" || entry.status === "assigned").length;
+    const active = ready ? 0 : snapshot.teams.filter((entry) => entry.job).length;
+    write("stat-waiting", String(awaiting));
+    write("stat-teams", String(active));
+    write("stat-safe", `${safe} / ${snapshot.people.length}`);
+    write("stat-mesh", `${mesh.connected} / ${mesh.people}`);
+    write("map-network", `${modes[scenario.config.network].label} · ${mesh.maxHops} max ${mesh.maxHops === 1 ? "hop" : "hops"}`);
+    const strategy = plan.strategy === "priority" ? "Adaptive AI dispatch" : "Conventional dispatch · arrival order";
+    write("map-subtitle", ready ? `${scenario.terrain.incident} · Select a marker to inspect` : `${scenario.terrain.incident} · ${strategy}`);
+    const time = minutes(snapshot.minute);
+    write("time-value", time);
+    timeline.value = String(Math.round(elapsed * Number(timeline.max) / plan.finishAt));
+    if (timeline.getAttribute("aria-valuetext") !== time) timeline.setAttribute("aria-valuetext", time);
+
+    const dispatch = ready ? person?.job ?? itinerary[0] : team.job;
+    updateInspection(person, team, dispatch, selectedTrace, ready);
+    requesterPhone(person, forPerson, selectedTrace, ready);
+    rescuerPhone(team, forTeam, ready);
+    setFieldReport();
+    showForecast(person, forPerson, ready);
+    showActivity(person);
+    const packet = networkPanel.sync(scenario, snapshot, person, mesh);
+    const motionWindow = animationSpan();
+    const options = {
+      ...layers,
+      moving: phase === "running" && !reducedMotion.matches,
+      reduced: reducedMotion.matches,
+      motionWindow,
+      packet,
+      sceneEvents: ready ? [] : motionEvents(person?.id, motionWindow),
+      relaySite: showRelay ? relaySuggestion?.site : null,
+      previewTeam: ready && dispatch ? { asset: dispatch.asset, job: dispatch } : null
+    };
+    mainMap.draw({ scenario, snapshot, person, team, view: "main", ready, mesh, options });
+    requesterMap.draw({ scenario, snapshot, person, team: forPerson, view: "requester", ready, mesh, options });
+    rescuerMap.draw({ scenario, snapshot, person: forTeam, team, view: "rescuer", ready, mesh, options });
+  }
+
+  function stopFrame() {
+    cancelAnimationFrame(frame);
+    lastStamp = undefined;
+    lastDraw = 0;
+  }
+
+  function transition(next, stopAt = null) {
+    stopFrame();
+    if (next === "running" || next === "ready") networkPanel.clear();
+    phase = next;
+    replayUntil = stopAt;
+    meshBucket = -1;
+    updateControls();
+    render();
+    if (phase === "running") frame = requestAnimationFrame(tick);
+  }
+
+  function playbackLength() {
+    return Math.min(54, 13 + scenario.people.length * .32);
+  }
+
+  function animationSpan() {
+    return Math.max(1.25, plan.finishAt / playbackLength() * 1.1);
+  }
+
+  function tick(stamp) {
+    const seconds = Math.min(.15, (stamp - (lastStamp ?? stamp)) / 1000);
+    lastStamp = stamp;
+    const speed = replayUntil === null ? Number(byId("playback-speed").value) : 1;
+    const end = replayUntil ?? plan.finishAt;
+    elapsed = Math.min(end, elapsed + seconds * speed * plan.finishAt / playbackLength());
+    if (elapsed >= end) {
+      transition(end < plan.finishAt ? "paused" : "complete");
+      return;
+    }
+    if (stamp - lastDraw >= 30) {
+      render();
+      lastDraw = stamp;
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  function selectPerson(value, redraw = true) {
+    pinnedPersonId = Number(value);
+    if (pinnedPersonId) {
+      teamId = plan.byPerson.get(pinnedPersonId).teamId;
+      rescuerSelect.value = String(teamId);
+    }
+    requesterSelect.value = String(pinnedPersonId);
+    if (redraw) render();
+  }
+
+  function selectTeam(value) {
+    teamId = Number(value);
+    pinnedPersonId = 0;
+    requesterSelect.value = "0";
+    rescuerSelect.value = String(teamId);
+    render();
+  }
+
+  function setZoom(index, redraw = true) {
+    zoomIndex = Math.max(0, Math.min(zoomSteps.length - 1, index));
+    layers.zoom = zoomSteps[zoomIndex];
+    byId("zoom-out").disabled = zoomIndex === 0;
+    byId("zoom-in").disabled = zoomIndex === zoomSteps.length - 1;
+    if (redraw) render();
+  }
+
+  function layerControl(id, key) {
+    const button = byId(id);
+    button.addEventListener("click", () => {
+      layers[key] = !layers[key];
+      button.setAttribute("aria-pressed", String(layers[key]));
+      render();
+    });
+  }
+
+  function showDataSource() {
+    const live = dataSource.value === "live";
+    byId("exercise-content").hidden = live;
+    byId("live-content").hidden = !live;
+    if (live) {
+      networkPanel.clear();
+      if (phase === "running") transition("paused");
+      return;
+    }
+    liveRelay.stop();
+    render();
+  }
+
+  form.addEventListener("input", () => {
+    if (phase === "running" || phase === "paused") return;
+    if (!configuration()) return;
+    elapsed = 0;
+    transition("ready");
+  });
+  dataSource.addEventListener("change", showDataSource);
+  addEventListener("pageshow", showDataSource);
+  byId("max-density").addEventListener("click", () => {
+    if (phase === "running" || phase === "paused") return;
+    for (const [color, input] of countInputs) input.value = { red: 60, orange: 80, green: 100 }[color];
+    byId("team-count").value = 18;
+    if (!configuration()) return;
+    elapsed = 0;
+    transition("ready");
+  });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (phase === "running" || phase === "paused" || !configuration()) return;
+    elapsed = 0;
+    transition("running");
+  });
+  pause.addEventListener("click", () => transition(phase === "paused" ? "running" : "paused"));
+  reset.addEventListener("click", () => {
+    elapsed = 0;
+    transition("ready");
+  });
+  timeline.addEventListener("input", () => {
+    if (!valid) return;
+    networkPanel.clear();
+    elapsed = Number(timeline.value) / Number(timeline.max) * plan.finishAt;
+    if (elapsed >= plan.finishAt) transition("complete");
+    else if (phase === "ready" && elapsed === 0) render();
+    else transition("paused");
+  });
+  byId("jump-event").addEventListener("click", () => {
+    replayEvent(plan.events.find((event) => event.kind === "reroute" || event.kind === "hold") ??
+      plan.events.find((event) => event.kind === "hazard"));
+  });
+  byId("activity-filter").addEventListener("change", render);
+  byId("activity-list").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-event-id]");
+    if (button) seekEvent(plan.events[Number(button.dataset.eventId)]);
+  });
+  byId("relay-advisor-button").addEventListener("click", () => {
+    if (!scenario) return;
+    if (!relaySuggestion?.site) relaySuggestion = recommendRelay(scenario);
+    showRelay = relaySuggestion.site ? !showRelay : false;
+    updateRelayAdvice();
+    render();
+  });
+  requesterSelect.addEventListener("change", () => selectPerson(requesterSelect.value));
+  rescuerSelect.addEventListener("change", () => selectTeam(rescuerSelect.value));
+  canvas.addEventListener("click", (event) => {
+    const marker = mainMap.hit(event.clientX, event.clientY);
+    if (marker?.kind === "person") selectPerson(marker.id);
+    if (marker?.kind === "team") selectTeam(marker.id);
+  });
+  layerControl("mesh-layer", "showMesh");
+  layerControl("routes-layer", "showRoutes");
+  byId("zoom-out").addEventListener("click", () => setZoom(zoomIndex - 1));
+  byId("zoom-in").addEventListener("click", () => setZoom(zoomIndex + 1));
+  byId("zoom-fit").addEventListener("click", () => setZoom(0));
+  const mapResize = new ResizeObserver(render);
+  for (const map of document.querySelectorAll("canvas")) mapResize.observe(map);
+  reducedMotion.addEventListener("change", render);
+  byId("portal-link").hidden = !/^https?:$/.test(location.protocol) || !location.pathname.endsWith("/simulation/");
+
+  if (configuration()) transition("ready");
+})();
+  </script>
+</body>
+</html>
